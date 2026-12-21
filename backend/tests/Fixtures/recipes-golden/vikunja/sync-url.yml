@@ -1,0 +1,33 @@
+name: sv-app-4242
+
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1
+    restart: unless-stopped
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:3456"
+
+    user: "0:0"
+
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: "http://vikunja.golden.test"
+      VIKUNJA_SERVICE_SECRET: "c31cba4bc052c94fe632c0a83fa737ae"
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+      VIKUNJA_FILES_BASEPATH: /app/vikunja/files
+
+    volumes:
+      - sv-app-4242_db:/db
+      - sv-app-4242_files:/app/vikunja/files
+
+volumes:
+  sv-app-4242_db:
+    external: true
+  sv-app-4242_files:
+    external: true

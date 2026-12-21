@@ -1,0 +1,33 @@
+name: sv-app-4242
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    restart: unless-stopped
+    mem_limit: 640m
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:3001"
+
+    command:
+      - sh
+      - -c
+      - 'if [ -f /kuma-init/admin.js ]; then node /kuma-init/admin.js & fi; unset ADMIN_PASSWORD; exec node server/server.js'
+
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+      ADMIN_PASSWORD: "084ed8aaf8cfe30969bc043e22c8304e"
+
+    volumes:
+      - sv-app-4242_data:/app/data
+      - /home/owner/site/public_html/kuma-init:/kuma-init:ro
+
+volumes:
+  sv-app-4242_data:
+    external: true

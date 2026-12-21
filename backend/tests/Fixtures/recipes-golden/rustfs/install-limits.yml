@@ -1,0 +1,33 @@
+name: sv-app-4242
+
+services:
+  rustfs:
+    image: rustfs/rustfs:1.1.0
+    restart: unless-stopped
+    mem_limit: 640m
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:9001"
+
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: "0.0.0.0:9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: "0.0.0.0:9001"
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: "https://rustfs.golden.test"
+      RUSTFS_ACCESS_KEY: admin
+      RUSTFS_SECRET_KEY: "abf5c10a11c1adf59b92345e0885c265"
+      RUSTFS_OBS_LOG_DIRECTORY: ""
+
+    volumes:
+      - sv-app-4242_data:/data
+
+volumes:
+  sv-app-4242_data:
+    external: true

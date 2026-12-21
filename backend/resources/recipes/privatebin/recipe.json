@@ -1,0 +1,61 @@
+{
+    "schema": 1,
+    "slug": "privatebin",
+    "version": 1,
+    "title": "PrivateBin",
+    "tagline": {
+        "en": "Share notes and passwords that are encrypted in the browser",
+        "es": "Comparte notas y contraseñas cifradas en el navegador",
+        "de": "Notizen und Passwörter teilen, im Browser verschlüsselt",
+        "fr": "Partagez des notes et mots de passe chiffrés dans le navigateur",
+        "pt": "Compartilhe notas e senhas criptografadas no navegador",
+        "ja": "ブラウザ内で暗号化されるメモとパスワードの共有",
+        "ru": "Делитесь заметками и паролями, зашифрованными в браузере",
+        "hi": "ब्राउज़र में एन्क्रिप्ट किए गए नोट्स और पासवर्ड साझा करें"
+    },
+    "category": "security",
+    "icon": "privatebin",
+    "popular": false,
+    "catalog_order": 960,
+    "docs_url": "https://github.com/PrivateBin/PrivateBin/wiki",
+    "images": {
+        "app": {
+            "ref": "privatebin/nginx-fpm-alpine:2.1.1",
+            "tested": [
+                "privatebin/nginx-fpm-alpine:2.1.1"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "privatebin",
+            "role": "app"
+        }
+    ],
+    "container_port": 8080,
+    "memory_floor": "128m",
+    "volumes": {
+        "data": "/srv/data"
+    },
+    "secrets": [],
+    "url_env_key": null,
+    "inputs": [],
+    "starter_files": [
+        {
+            "path": "/privatebin/conf.php",
+            "source": "starter/conf.php"
+        }
+    ],
+    "first_run": {
+        "kind": "none",
+        "credentials": null
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "There is no login: anyone who knows the address can write a note, and only people with a note's full link can read it. Notes are encrypted and decrypted in the browser, so the server never sees their content.",
+        "The settings file is privatebin/conf.php in the site folder. It passes the visitor's real address to the waiting time between two notes; without it all visitors would share one address, the web server's.",
+        "Notes are files in the /srv/data volume, removed when they expire. The encryption key is only in the link, so nobody can recover a note without its link.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

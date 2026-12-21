@@ -43,7 +43,7 @@ Run PHP, Node.js and static sites. Bring your own code from GitHub, GitLab or Bi
 
 **Run Docker apps**
 
-On a Docker server, deploy any image from Docker Hub or another registry, private ones too. Or paste your own Compose file, or choose from more than 80 ready-made apps.
+On a Docker server, deploy any image from Docker Hub or another registry, private ones too. Or paste your own Compose file, or choose from more than 90 ready-made apps.
 
 </td>
 </tr>

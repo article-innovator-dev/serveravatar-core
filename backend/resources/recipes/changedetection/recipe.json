@@ -1,0 +1,68 @@
+{
+    "schema": 1,
+    "slug": "changedetection",
+    "version": 1,
+    "title": "changedetection.io",
+    "tagline": {
+        "en": "Watches web pages and tells you when something changes",
+        "es": "Vigila páginas web y te avisa cuando algo cambia",
+        "de": "Beobachtet Webseiten und meldet, wenn sich etwas ändert",
+        "fr": "Surveille des pages web et vous prévient quand quelque chose change",
+        "pt": "Observa páginas web e avisa quando algo muda",
+        "ja": "ウェブページを監視し、変化があれば通知",
+        "ru": "Следит за веб-страницами и сообщает об изменениях",
+        "hi": "वेब पेजों पर नज़र रखता है और बदलाव होने पर सूचना देता है"
+    },
+    "category": "monitoring",
+    "icon": "changedetection",
+    "popular": false,
+    "catalog_order": 920,
+    "docs_url": "https://github.com/dgtlmoon/changedetection.io/wiki",
+    "images": {
+        "app": {
+            "ref": "dgtlmoon/changedetection.io:0.71.4",
+            "tested": [
+                "dgtlmoon/changedetection.io:0.71.4"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "changedetection",
+            "role": "app"
+        }
+    ],
+    "container_port": 5000,
+    "memory_floor": null,
+    "volumes": {
+        "data": "/datastore"
+    },
+    "secrets": [
+        {
+            "key": "SITE_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "BASE_URL",
+    "inputs": [],
+    "starter_files": [],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "password",
+                "secret": "SITE_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "changedetection.io has no login until a password is set in its settings, so the start command sets one: it turns the generated password into the SALTED_PASS value the application checks (32-byte salt plus PBKDF2-SHA256, 100,000 rounds). There is no username. While SALTED_PASS is set, the password field in the settings has no effect.",
+        "Watches, snapshots and settings are in the /datastore volume. BASE_URL (the site's address) is used in notifications.",
+        "Pages that only work with JavaScript need a separate browser container, which needs rights one-click apps never get. Set PLAYWRIGHT_DRIVER_URL to a browser service of your own if you need one.",
+        "USE_X_SETTINGS trusts the forwarded address from Docker's own networks only, so the waiting time after wrong passwords counts per visitor. HIDE_REFERER keeps the site's address out of the watched sites' logs.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

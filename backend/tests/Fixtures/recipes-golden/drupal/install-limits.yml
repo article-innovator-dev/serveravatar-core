@@ -1,0 +1,67 @@
+name: sv-app-4242
+
+services:
+  drupal:
+    image: drupal:11.5.1-php8.5-apache
+    restart: unless-stopped
+    mem_limit: 640m
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:80"
+
+    command:
+      - sh
+      - -c
+      - 'if [ -f /drupal-init/start.sh ]; then exec sh /drupal-init/start.sh; fi; exec docker-php-entrypoint apache2-foreground'
+
+    environment:
+      DRUPAL_URL: "https://drupal.golden.test"
+      DRUPAL_ADMIN_EMAIL: "owner@golden.test"
+      DRUPAL_ADMIN_PASSWORD: "dc27a400d407f31f227a933ab7f1a796"
+      DRUPAL_DB_PASSWORD: "778332a2dcf79165dc5113413482e422"
+      DRUPAL_HASH_SALT: "c23a7e9558dd4bf7386206ff30c82bde"
+
+    volumes:
+      - sv-app-4242_code:/opt/drupal
+      - /home/owner/site/public_html/drupal-init:/drupal-init:ro
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8.9
+    restart: unless-stopped
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    environment:
+      MYSQL_DATABASE: drupal
+      MYSQL_USER: drupal
+      MYSQL_PASSWORD: "778332a2dcf79165dc5113413482e422"
+      MYSQL_ROOT_PASSWORD: "b4f7ba96577a80ecdd11d93336cae54b"
+
+    volumes:
+      - sv-app-4242_db:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+volumes:
+  sv-app-4242_code:
+    external: true
+  sv-app-4242_db:
+    external: true

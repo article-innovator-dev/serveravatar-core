@@ -191,7 +191,7 @@ it('refuses a site type this panel does not have', function () {
     listedApp('Live', 'live.example.com');
 
     $this->actingAs($this->admin)
-        ->getJson('/api/applications?filter[site_type]=drupal')
+        ->getJson('/api/applications?filter[site_type]=no_such_app')
         ->assertStatus(422)
         ->assertJsonValidationErrors('filter.site_type');
 });

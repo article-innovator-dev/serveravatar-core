@@ -1,0 +1,41 @@
+name: sv-app-4242
+
+services:
+  n8n:
+    image: n8nio/n8n:2.50.17
+    restart: unless-stopped
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:5678"
+
+    entrypoint: ["tini", "--", "/bin/sh", "-c"]
+
+    command:
+      - 'if [ -f /n8n-init/owner.js ]; then node /n8n-init/owner.js & fi; unset OWNER_EMAIL OWNER_PASSWORD; exec /docker-entrypoint.sh'
+
+    environment:
+      OWNER_EMAIL: "owner@golden.test"
+      OWNER_PASSWORD: "e495ba1413045c0b5f5aeab49af8c0f1"
+      N8N_HOST: "n8n-container.golden.test"
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: https
+      N8N_EDITOR_BASE_URL: "https://n8n-container.golden.test"
+      N8N_WEBHOOK_URL: "https://n8n-container.golden.test/"
+      N8N_PROXY_HOPS: "1"
+      N8N_ENCRYPTION_KEY: "605d0bf952b467e662a95c4ac1cc6b1c"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+
+    volumes:
+      - sv-app-4242_data:/home/node/.n8n
+      - /home/owner/site/public_html/n8n-init:/n8n-init:ro
+
+volumes:
+  sv-app-4242_data:
+    external: true

@@ -1,0 +1,77 @@
+{
+    "schema": 1,
+    "slug": "uptimekuma_container",
+    "version": 1,
+    "title": "Uptime Kuma",
+    "tagline": {
+        "en": "Uptime monitoring and status pages",
+        "es": "Monitorización de disponibilidad y páginas de estado",
+        "de": "Verfügbarkeitsüberwachung und Statusseiten",
+        "fr": "Surveillance de disponibilité et pages de statut",
+        "pt": "Monitorização de disponibilidade e páginas de estado",
+        "ja": "稼働監視とステータスページ",
+        "ru": "Мониторинг доступности и страницы статуса",
+        "hi": "अपटाइम निगरानी और स्टेटस पेज"
+    },
+    "category": "monitoring",
+    "icon": "uptime-kuma",
+    "popular": false,
+    "catalog_order": 890,
+    "docs_url": "https://github.com/louislam/uptime-kuma/wiki",
+    "images": {
+        "app": {
+            "ref": "louislam/uptime-kuma:2.5.13",
+            "tested": [
+                "louislam/uptime-kuma:2.5.13"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "uptime-kuma",
+            "role": "app"
+        }
+    ],
+    "container_port": 3001,
+    "memory_floor": null,
+    "volumes": {
+        "data": "/app/data"
+    },
+    "secrets": [
+        {
+            "key": "ADMIN_PASSWORD",
+            "complexity": "complex",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": null,
+    "inputs": [],
+    "starter_files": [
+        {
+            "path": "/kuma-init/admin.js",
+            "source": "starter/admin.js"
+        }
+    ],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "username",
+                "value": "admin"
+            },
+            {
+                "label": "password",
+                "secret": "ADMIN_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The slug is uptimekuma_container because uptimekuma is already the panel's own Node.js installer for Uptime Kuma; two site types cannot share a name (same pattern as wordpress_container).",
+        "Uptime Kuma lets the first visitor create the administrator, and bots find new sites within seconds. So a small start script (kuma-init/admin.js in the site folder) creates admin from inside the container, with a generated password. It does nothing once the account exists: change the password later in Uptime Kuma.",
+        "UPTIME_KUMA_DB_TYPE=sqlite skips the page where the first visitor would otherwise choose the database. The database, uploads and settings are in the /app/data volume.",
+        "Monitors of the type Docker Container need the Docker socket, which one-click apps never get. All other monitor types work, including the browser engine (Chromium is in the image).",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

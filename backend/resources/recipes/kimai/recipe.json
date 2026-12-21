@@ -1,0 +1,108 @@
+{
+    "schema": 1,
+    "slug": "kimai",
+    "version": 1,
+    "title": "Kimai",
+    "tagline": {
+        "en": "Time tracking for projects and customers, with reports and invoices",
+        "es": "Control de horas para proyectos y clientes, con informes y facturas",
+        "de": "Zeiterfassung für Projekte und Kunden, mit Berichten und Rechnungen",
+        "fr": "Suivi du temps pour projets et clients, avec rapports et factures",
+        "pt": "Controle de horas para projetos e clientes, com relatórios e faturas",
+        "ja": "プロジェクトと顧客ごとの時間管理、レポートと請求書付き",
+        "ru": "Учёт времени по проектам и клиентам, с отчётами и счетами",
+        "hi": "प्रोजेक्ट और ग्राहकों के लिए समय ट्रैकिंग, रिपोर्ट और इनवॉइस के साथ"
+    },
+    "category": "business",
+    "icon": "kimai",
+    "popular": false,
+    "catalog_order": 940,
+    "docs_url": "https://www.kimai.org/documentation/",
+    "images": {
+        "app": {
+            "ref": "kimai/kimai2:2.77.0",
+            "tested": [
+                "kimai/kimai2:2.77.0"
+            ]
+        },
+        "db": {
+            "ref": "mariadb:11.8.9",
+            "tested": [
+                "mariadb:11.8.9"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "kimai",
+            "role": "app"
+        },
+        {
+            "name": "db",
+            "role": "database"
+        }
+    ],
+    "container_port": 8001,
+    "memory_floor": "1g",
+    "volumes": {
+        "data": "/opt/kimai/var",
+        "db": "/var/lib/mysql"
+    },
+    "secrets": [
+        {
+            "key": "ADMIN_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "APP_SECRET",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_ROOT_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": null,
+    "inputs": [
+        {
+            "name": "admin_email",
+            "required": true
+        }
+    ],
+    "starter_files": [],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "username",
+                "value": "admin"
+            },
+            {
+                "label": "email",
+                "input": "admin_email"
+            },
+            {
+                "label": "password",
+                "secret": "ADMIN_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The image creates the administrator on the first start with the admin email you enter and a generated password (ADMINMAIL, ADMINPASS). Later changes of these values do nothing: change the password in Kimai. The first start takes about a minute.",
+        "Upstream behaviour: the image's start script passes that password to Kimai's command line, so for a few seconds at each start it is visible in the server's process list.",
+        "The /opt/kimai/var volume holds invoice templates, exports, plugins, logs and the cache; the time records are in the MariaDB volume. Put plugins in var/plugins.",
+        "TRUSTED_PROXIES covers Docker's own networks, so Kimai builds https links behind the panel's web server.",
+        "Email (password reset, invitations) is off until you set MAILER_URL, for example smtp://user:password@host:587, and MAILER_FROM.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

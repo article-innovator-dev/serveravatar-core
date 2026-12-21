@@ -1,0 +1,135 @@
+{
+    "slug": "kimai",
+    "container_port": 8001,
+    "volume_roles": {
+        "data": "/opt/kimai/var",
+        "db": "/var/lib/mysql"
+    },
+    "generated_secrets": [
+        "ADMIN_PASSWORD",
+        "APP_SECRET",
+        "DB_PASSWORD",
+        "DB_ROOT_PASSWORD"
+    ],
+    "complex_secrets": [],
+    "panel_only_secrets": [],
+    "url_env_key": null,
+    "default_memory_limit": "1g",
+    "method": "one_click",
+    "serving_profile": "docker",
+    "needs_database": false,
+    "features": [
+        "app_dashboard",
+        "app_domain",
+        "app_log",
+        "app_backup",
+        "app_file",
+        "app_security",
+        "app_firewall",
+        "app_bot_blocker",
+        "app_fail2ban",
+        "app_container",
+        "app_compose"
+    ],
+    "category": "business",
+    "icon": "kimai",
+    "popular": false,
+    "fields": [
+        {
+            "name": "memory_limit",
+            "label": "Memory limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "1g",
+            "help": "Optional. The most memory this app's own container may use. Left empty it gets 1g, which is what this app has been measured to need — set it lower and the app may not start, and it will fail as a 502 with nothing about memory to explain it. Any database this app brings has its own separate ceiling."
+        },
+        {
+            "name": "cpu_limit",
+            "label": "CPU limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "No limit",
+            "help": "Optional. How many CPU cores this app's own container may use — 1 for one full core, 0.5 for half. This server has 4, and Docker will not start a container asking for more. Left empty there is no CPU limit at all. Going past this does not kill anything; the container waits, so the symptom is slowness rather than an error. Any database this app brings is not limited by it."
+        },
+        {
+            "name": "admin_email",
+            "label": "Admin email",
+            "type": "email",
+            "required": true,
+            "advanced": false,
+            "placeholder": "you@example.com"
+        }
+    ],
+    "rule_keys": [
+        "memory_limit",
+        "cpu_limit",
+        "admin_email"
+    ],
+    "starter_files": [],
+    "first_run_claim": null,
+    "volume_mounts": [
+        {
+            "volume": "sv-app-4242_data",
+            "path": "/opt/kimai/var"
+        },
+        {
+            "volume": "sv-app-4242_db",
+            "path": "/var/lib/mysql"
+        }
+    ],
+    "docker_secret_keys": [
+        "ADMIN_PASSWORD",
+        "APP_SECRET",
+        "DB_PASSWORD",
+        "DB_ROOT_PASSWORD"
+    ],
+    "installer": "App\\Services\\Server\\Applications\\Installers\\DockerAppInstaller",
+    "catalog": {
+        "en": {
+            "title": "Kimai",
+            "tagline": "Time tracking for projects and customers, with reports and invoices"
+        },
+        "es": {
+            "title": "Kimai",
+            "tagline": "Control de horas para proyectos y clientes, con informes y facturas"
+        },
+        "de": {
+            "title": "Kimai",
+            "tagline": "Zeiterfassung für Projekte und Kunden, mit Berichten und Rechnungen"
+        },
+        "fr": {
+            "title": "Kimai",
+            "tagline": "Suivi du temps pour projets et clients, avec rapports et factures"
+        },
+        "pt": {
+            "title": "Kimai",
+            "tagline": "Controle de horas para projetos e clientes, com relatórios e faturas"
+        },
+        "ja": {
+            "title": "Kimai",
+            "tagline": "プロジェクトと顧客ごとの時間管理、レポートと請求書付き"
+        },
+        "ru": {
+            "title": "Kimai",
+            "tagline": "Учёт времени по проектам и клиентам, с отчётами и счетами"
+        },
+        "hi": {
+            "title": "Kimai",
+            "tagline": "प्रोजेक्ट और ग्राहकों के लिए समय ट्रैकिंग, रिपोर्ट और इनवॉइस के साथ"
+        }
+    },
+    "catalog_en": {
+        "name": "kimai",
+        "icon": "kimai",
+        "category": "business",
+        "popular": false,
+        "method": "one_click",
+        "serving_profile": "docker",
+        "needs_database": false,
+        "accepted_engines": [],
+        "available": true,
+        "has_installer": true
+    }
+}

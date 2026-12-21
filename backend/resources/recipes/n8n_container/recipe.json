@@ -1,0 +1,89 @@
+{
+    "schema": 1,
+    "slug": "n8n_container",
+    "version": 1,
+    "title": "n8n",
+    "tagline": {
+        "en": "Workflow automation (fair-code licence)",
+        "es": "Automatización de flujos de trabajo (licencia fair-code)",
+        "de": "Workflow-Automatisierung (Fair-Code-Lizenz)",
+        "fr": "Automatisation de flux de travail (licence fair-code)",
+        "pt": "Automação de fluxos de trabalho (licença fair-code)",
+        "ja": "ワークフロー自動化 (フェアコードライセンス)",
+        "ru": "Автоматизация рабочих процессов (лицензия fair-code)",
+        "hi": "वर्कफ़्लो स्वचालन (fair-code लाइसेंस)"
+    },
+    "category": "automation",
+    "icon": "n8n",
+    "popular": false,
+    "catalog_order": 880,
+    "docs_url": "https://docs.n8n.io/",
+    "images": {
+        "app": {
+            "ref": "n8nio/n8n:2.50.17",
+            "tested": [
+                "n8nio/n8n:2.50.17"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "n8n",
+            "role": "app"
+        }
+    ],
+    "container_port": 5678,
+    "memory_floor": "1g",
+    "volumes": {
+        "data": "/home/node/.n8n"
+    },
+    "secrets": [
+        {
+            "key": "ENCRYPTION_KEY",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "OWNER_PASSWORD",
+            "complexity": "complex",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "N8N_EDITOR_BASE_URL",
+    "inputs": [
+        {
+            "name": "admin_email",
+            "required": true
+        }
+    ],
+    "starter_files": [
+        {
+            "path": "/n8n-init/owner.js",
+            "source": "starter/owner.js"
+        }
+    ],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "email",
+                "input": "admin_email"
+            },
+            {
+                "label": "password",
+                "secret": "OWNER_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The slug is n8n_container because n8n is already the panel's own Node.js installer for n8n; two site types cannot share a name (same pattern as wordpress_container).",
+        "n8n lets the first visitor create the owner account, and bots find new sites within seconds. So a small start script (n8n-init/owner.js in the site folder) creates it from inside the container, with the admin email you enter and a generated password. It does nothing once the account exists: change the password later in n8n.",
+        "N8N_ENCRYPTION_KEY encrypts every saved credential in n8n. It is generated once and must never change; keep it when you move the data elsewhere.",
+        "Webhook and OAuth addresses follow the site's address: N8N_EDITOR_BASE_URL is written again when the domain changes, N8N_WEBHOOK_URL and N8N_HOST with it. N8N_PROXY_HOPS=1 because one proxy (the panel's web server) is in front.",
+        "The database (SQLite), the settings and community nodes are in the /home/node/.n8n volume. Usage statistics to n8n are off (N8N_DIAGNOSTICS_ENABLED=false), as in the panel's own installer.",
+        "Licence: n8n's Sustainable Use License allows internal business and personal use; offering n8n itself to others as a paid service needs a licence from n8n.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

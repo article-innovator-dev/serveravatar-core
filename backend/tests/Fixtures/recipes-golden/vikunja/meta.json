@@ -1,0 +1,120 @@
+{
+    "slug": "vikunja",
+    "container_port": 3456,
+    "volume_roles": {
+        "db": "/db",
+        "files": "/app/vikunja/files"
+    },
+    "generated_secrets": [
+        "SERVICE_SECRET"
+    ],
+    "complex_secrets": [],
+    "panel_only_secrets": [],
+    "url_env_key": "VIKUNJA_SERVICE_PUBLICURL",
+    "default_memory_limit": null,
+    "method": "one_click",
+    "serving_profile": "docker",
+    "needs_database": false,
+    "features": [
+        "app_dashboard",
+        "app_domain",
+        "app_log",
+        "app_backup",
+        "app_file",
+        "app_security",
+        "app_firewall",
+        "app_bot_blocker",
+        "app_fail2ban",
+        "app_container",
+        "app_compose"
+    ],
+    "category": "productivity",
+    "icon": "vikunja",
+    "popular": false,
+    "fields": [
+        {
+            "name": "memory_limit",
+            "label": "Memory limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "512m",
+            "help": "Optional. The most memory this app's own container may use, for example 512m or 2g. A bare number means bytes to Docker, not megabytes. Left empty it gets 512m. Any database this app brings has its own separate ceiling."
+        },
+        {
+            "name": "cpu_limit",
+            "label": "CPU limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "No limit",
+            "help": "Optional. How many CPU cores this app's own container may use — 1 for one full core, 0.5 for half. This server has 4, and Docker will not start a container asking for more. Left empty there is no CPU limit at all. Going past this does not kill anything; the container waits, so the symptom is slowness rather than an error. Any database this app brings is not limited by it."
+        }
+    ],
+    "rule_keys": [
+        "memory_limit",
+        "cpu_limit"
+    ],
+    "starter_files": [],
+    "first_run_claim": null,
+    "volume_mounts": [
+        {
+            "volume": "sv-app-4242_db",
+            "path": "/db"
+        },
+        {
+            "volume": "sv-app-4242_files",
+            "path": "/app/vikunja/files"
+        }
+    ],
+    "docker_secret_keys": [
+        "SERVICE_SECRET"
+    ],
+    "installer": "App\\Services\\Server\\Applications\\Installers\\DockerAppInstaller",
+    "catalog": {
+        "en": {
+            "title": "Vikunja",
+            "tagline": "To-do lists, boards and projects for you and your team"
+        },
+        "es": {
+            "title": "Vikunja",
+            "tagline": "Listas de tareas, tableros y proyectos para ti y tu equipo"
+        },
+        "de": {
+            "title": "Vikunja",
+            "tagline": "To-do-Listen, Boards und Projekte für dich und dein Team"
+        },
+        "fr": {
+            "title": "Vikunja",
+            "tagline": "Listes de tâches, tableaux et projets pour vous et votre équipe"
+        },
+        "pt": {
+            "title": "Vikunja",
+            "tagline": "Listas de tarefas, quadros e projetos para você e sua equipe"
+        },
+        "ja": {
+            "title": "Vikunja",
+            "tagline": "自分とチームのためのToDoリスト、ボード、プロジェクト"
+        },
+        "ru": {
+            "title": "Vikunja",
+            "tagline": "Списки задач, доски и проекты для вас и вашей команды"
+        },
+        "hi": {
+            "title": "Vikunja",
+            "tagline": "आपके और आपकी टीम के लिए टू-डू सूचियाँ, बोर्ड और प्रोजेक्ट"
+        }
+    },
+    "catalog_en": {
+        "name": "vikunja",
+        "icon": "vikunja",
+        "category": "productivity",
+        "popular": false,
+        "method": "one_click",
+        "serving_profile": "docker",
+        "needs_database": false,
+        "accepted_engines": [],
+        "available": true,
+        "has_installer": true
+    }
+}

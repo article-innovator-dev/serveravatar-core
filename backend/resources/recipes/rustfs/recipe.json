@@ -1,0 +1,77 @@
+{
+    "schema": 1,
+    "slug": "rustfs",
+    "version": 1,
+    "title": "RustFS",
+    "tagline": {
+        "en": "Your own S3-compatible storage for files and backups",
+        "es": "Tu propio almacenamiento compatible con S3 para archivos y copias de seguridad",
+        "de": "Dein eigener S3-kompatibler Speicher für Dateien und Backups",
+        "fr": "Votre propre stockage compatible S3 pour fichiers et sauvegardes",
+        "pt": "Seu próprio armazenamento compatível com S3 para arquivos e backups",
+        "ja": "ファイルとバックアップのための自前のS3互換ストレージ",
+        "ru": "Собственное S3-совместимое хранилище для файлов и резервных копий",
+        "hi": "फ़ाइलों और बैकअप के लिए आपका अपना S3-संगत स्टोरेज"
+    },
+    "category": "utility",
+    "icon": "rustfs",
+    "popular": false,
+    "catalog_order": 930,
+    "docs_url": "https://docs.rustfs.com/",
+    "images": {
+        "app": {
+            "ref": "rustfs/rustfs:1.1.0",
+            "tested": [
+                "rustfs/rustfs:1.1.0"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "rustfs",
+            "role": "app"
+        }
+    ],
+    "container_port": 9001,
+    "memory_floor": "1g",
+    "volumes": {
+        "data": "/data"
+    },
+    "secrets": [
+        {
+            "key": "SECRET_KEY",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": null,
+    "inputs": [],
+    "starter_files": [],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "url",
+                "path": "/rustfs/console/"
+            },
+            {
+                "label": "username",
+                "value": "admin"
+            },
+            {
+                "label": "password",
+                "secret": "SECRET_KEY"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The web console is at /rustfs/console/. The front page answers with an S3 error (Access Denied), which is normal: the same address is the S3 endpoint.",
+        "S3 programs use the site's address as the endpoint, path-style addresses, the region us-east-1, the access key admin and the secret key shown as the password. Create a separate access key for each program in the console.",
+        "RustFS's console port (9001) also answers S3 requests, so one address is enough and port 9000 stays inside the container.",
+        "One request can be as large as the web server's upload limit for this site. S3 programs send large files in parts, so this limits the size of a part, not of a file.",
+        "All objects are in the /data volume. Storage on the same server is no backup of that server: for backups, use a RustFS on another server.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

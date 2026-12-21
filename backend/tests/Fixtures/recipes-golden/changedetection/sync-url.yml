@@ -1,0 +1,34 @@
+name: sv-app-4242
+
+services:
+  changedetection:
+    image: dgtlmoon/changedetection.io:0.71.4
+    restart: unless-stopped
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    ports:
+      - "127.0.0.1:20101:5000"
+
+    command:
+      - bash
+      - -c
+      - 'export SALTED_PASS="$$(python3 -c "import base64,hashlib,os; p=os.environ[\"SITE_PASSWORD\"].encode(); s=hashlib.sha256(b\"changedetection:\"+p).digest(); print(base64.b64encode(s+hashlib.pbkdf2_hmac(\"sha256\",p,s,100000)).decode())")" && unset SITE_PASSWORD && exec python ./changedetection.py -d /datastore'
+
+    environment:
+      SITE_PASSWORD: "a8fb854183431ec23eb3b97132b5ab4c"
+      BASE_URL: "http://changedetection.golden.test"
+      USE_X_SETTINGS: "1"
+      USE_X_SETTINGS_TRUSTED_PROXIES: "172.16.0.0/12,192.168.0.0/16"
+      HIDE_REFERER: "true"
+
+    volumes:
+      - sv-app-4242_data:/datastore
+
+volumes:
+  sv-app-4242_data:
+    external: true

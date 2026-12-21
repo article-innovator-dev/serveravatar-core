@@ -1,0 +1,115 @@
+{
+    "schema": 1,
+    "slug": "nextcloud_container",
+    "version": 1,
+    "title": "Nextcloud",
+    "tagline": {
+        "en": "Private file sync and share",
+        "es": "Sincronización y uso compartido de archivos privados",
+        "de": "Private Dateisynchronisation und -freigabe",
+        "fr": "Synchronisation et partage de fichiers privés",
+        "pt": "Sincronização e partilha de ficheiros privados",
+        "ja": "プライベートなファイル同期・共有",
+        "ru": "Приватная синхронизация и обмен файлами",
+        "hi": "निजी फ़ाइल सिंक और साझाकरण"
+    },
+    "category": "productivity",
+    "icon": "nextcloud",
+    "popular": false,
+    "catalog_order": 900,
+    "docs_url": "https://docs.nextcloud.com/",
+    "images": {
+        "app": {
+            "ref": "nextcloud:35.0.4-apache",
+            "tested": [
+                "nextcloud:35.0.4-apache"
+            ]
+        },
+        "db": {
+            "ref": "mariadb:11.8.9",
+            "tested": [
+                "mariadb:11.8.9"
+            ]
+        },
+        "cache": {
+            "ref": "redis:8.8.3-alpine",
+            "tested": [
+                "redis:8.8.3-alpine"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "nextcloud",
+            "role": "app"
+        },
+        {
+            "name": "cron",
+            "role": "worker"
+        },
+        {
+            "name": "db",
+            "role": "database"
+        },
+        {
+            "name": "redis",
+            "role": "cache"
+        }
+    ],
+    "container_port": 80,
+    "memory_floor": "1g",
+    "volumes": {
+        "html": "/var/www/html",
+        "db": "/var/lib/mysql"
+    },
+    "secrets": [
+        {
+            "key": "ADMIN_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_ROOT_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "OVERWRITECLIURL",
+    "inputs": [],
+    "starter_files": [],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "username",
+                "value": "admin"
+            },
+            {
+                "label": "password",
+                "secret": "ADMIN_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The slug is nextcloud_container because nextcloud is already the panel's own PHP installer for Nextcloud; two site types cannot share a name (same pattern as wordpress_container).",
+        "Nextcloud installs itself on the first start with the administrator admin and a generated password, so its installer is never public. The first start takes one to two minutes. The password is only read at that moment: change it later in Nextcloud.",
+        "Files, apps and settings are in the /var/www/html volume, the database in its own volume. The cron service runs Nextcloud's background jobs every 5 minutes on the same volume.",
+        "Domain changes: a small start-up hook writes the current domain to trusted_domains before Apache starts, and OVERWRITECLIURL follows the address. More domains can be added at trusted_domains 2 and up.",
+        "The panel's web server is the only proxy in front, so TRUSTED_PROXIES covers Docker's own networks and APACHE_DISABLE_REWRITE_IP=1 lets Nextcloud read the visitor's address itself, as the image's documentation says.",
+        "The web interface and the apps upload large files in small pieces, so the size limit of the web server does not limit file size there.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ],
+    "cli_examples": [
+        {
+            "label": "Check the installation",
+            "command": "su -p www-data -s /bin/sh -c \"php /var/www/html/occ status\""
+        }
+    ]
+}

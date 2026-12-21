@@ -1,0 +1,64 @@
+{
+    "schema": 1,
+    "slug": "vikunja",
+    "version": 1,
+    "title": "Vikunja",
+    "tagline": {
+        "en": "To-do lists, boards and projects for you and your team",
+        "es": "Listas de tareas, tableros y proyectos para ti y tu equipo",
+        "de": "To-do-Listen, Boards und Projekte für dich und dein Team",
+        "fr": "Listes de tâches, tableaux et projets pour vous et votre équipe",
+        "pt": "Listas de tarefas, quadros e projetos para você e sua equipe",
+        "ja": "自分とチームのためのToDoリスト、ボード、プロジェクト",
+        "ru": "Списки задач, доски и проекты для вас и вашей команды",
+        "hi": "आपके और आपकी टीम के लिए टू-डू सूचियाँ, बोर्ड और प्रोजेक्ट"
+    },
+    "category": "productivity",
+    "icon": "vikunja",
+    "popular": false,
+    "catalog_order": 970,
+    "docs_url": "https://vikunja.io/docs/",
+    "images": {
+        "app": {
+            "ref": "vikunja/vikunja:2.9.1",
+            "tested": [
+                "vikunja/vikunja:2.9.1"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "vikunja",
+            "role": "app"
+        }
+    ],
+    "container_port": 3456,
+    "memory_floor": null,
+    "volumes": {
+        "db": "/db",
+        "files": "/app/vikunja/files"
+    },
+    "secrets": [
+        {
+            "key": "SERVICE_SECRET",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "VIKUNJA_SERVICE_PUBLICURL",
+    "inputs": [],
+    "starter_files": [],
+    "first_run": {
+        "kind": "open_registration",
+        "credentials": null
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "Anyone who can open the site can create an account. When your own accounts exist, set VIKUNJA_SERVICE_ENABLEREGISTRATION to \"false\" in the compose file, so nobody else can sign up.",
+        "Tasks are in a SQLite database in the /db volume, attachments in the files volume.",
+        "The image has no shell and runs as user 1000, which cannot write to a new volume, so the container runs as root without extra rights (the official instructions change the folder's owner by hand instead).",
+        "VIKUNJA_SERVICE_SECRET signs the sessions; if it changes, everybody has to sign in again. Email reminders need the VIKUNJA_MAILER settings.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}

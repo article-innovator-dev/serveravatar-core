@@ -1,0 +1,139 @@
+{
+    "slug": "drupal",
+    "container_port": 80,
+    "volume_roles": {
+        "code": "/opt/drupal",
+        "db": "/var/lib/mysql"
+    },
+    "generated_secrets": [
+        "ADMIN_PASSWORD",
+        "DB_PASSWORD",
+        "DB_ROOT_PASSWORD",
+        "HASH_SALT"
+    ],
+    "complex_secrets": [],
+    "panel_only_secrets": [],
+    "url_env_key": "DRUPAL_URL",
+    "default_memory_limit": "1g",
+    "method": "one_click",
+    "serving_profile": "docker",
+    "needs_database": false,
+    "features": [
+        "app_dashboard",
+        "app_domain",
+        "app_log",
+        "app_backup",
+        "app_file",
+        "app_security",
+        "app_firewall",
+        "app_bot_blocker",
+        "app_fail2ban",
+        "app_container",
+        "app_compose"
+    ],
+    "category": "cms",
+    "icon": "drupal",
+    "popular": false,
+    "fields": [
+        {
+            "name": "memory_limit",
+            "label": "Memory limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "1g",
+            "help": "Optional. The most memory this app's own container may use. Left empty it gets 1g, which is what this app has been measured to need — set it lower and the app may not start, and it will fail as a 502 with nothing about memory to explain it. Any database this app brings has its own separate ceiling."
+        },
+        {
+            "name": "cpu_limit",
+            "label": "CPU limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "No limit",
+            "help": "Optional. How many CPU cores this app's own container may use — 1 for one full core, 0.5 for half. This server has 4, and Docker will not start a container asking for more. Left empty there is no CPU limit at all. Going past this does not kill anything; the container waits, so the symptom is slowness rather than an error. Any database this app brings is not limited by it."
+        },
+        {
+            "name": "admin_email",
+            "label": "Admin email",
+            "type": "email",
+            "required": true,
+            "advanced": false,
+            "placeholder": "you@example.com"
+        }
+    ],
+    "rule_keys": [
+        "memory_limit",
+        "cpu_limit",
+        "admin_email"
+    ],
+    "starter_files": {
+        "/drupal-init/start.sh": "#!/bin/sh\n# Drupal behind the panel: Drupal's own installer runs once, then Apache serves the site.\nset -e\n\nsite=/opt/drupal/web/sites/default\n\nif [ ! -f \"$site/settings.php\" ]; then\n    mkdir -p /opt/drupal/config/sync /opt/drupal/private \"$site/files\"\n    cp /drupal-init/settings.php \"$site/settings.php\"\n    chown -R www-data:www-data /opt/drupal/config /opt/drupal/private \"$site\"\nfi\n\n# The image has no php.ini, and PHP's own upload limit is 2 MB.\nprintf 'memory_limit=256M\\nupload_max_filesize=64M\\npost_max_size=64M\\n' > /usr/local/etc/php/conf.d/site.ini\n\nsu -p www-data -s /bin/sh -c 'php /drupal-init/install.php'\n\nexec docker-php-entrypoint apache2-foreground\n",
+        "/drupal-init/install.php": "<?php\n\n/**\n * Installs Drupal once, with the administrator from the environment, so its web installer is never public.\n * start.sh runs this as www-data before Apache starts. It does nothing once Drupal is installed.\n */\n\ndeclare(strict_types=1);\n\n$root = '/opt/drupal/web';\nchdir($root);\n\n/** After a reboot of the server this container is up a few seconds before the database is. */\nfunction database(): PDO\n{\n    for ($try = 1; ; $try++) {\n        try {\n            return new PDO('mysql:host=db;dbname=drupal;charset=utf8mb4', 'drupal', (string) getenv('DRUPAL_DB_PASSWORD'), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);\n        } catch (PDOException $error) {\n            if ($try === 60) {\n                throw $error;\n            }\n            sleep(1);\n        }\n    }\n}\n\nfunction drupal_is_installed(): bool\n{\n    $db = database();\n\n    if ($db->query(\"SHOW TABLES LIKE 'key_value'\")->fetchColumn() === false) {\n        return false;\n    }\n\n    $task = $db->query(\"SELECT value FROM key_value WHERE collection = 'state' AND name = 'install_task'\")->fetchColumn();\n\n    return $task !== false && unserialize((string) $task, ['allowed_classes' => false]) === 'done';\n}\n\ntry {\n    if (drupal_is_installed()) {\n        exit(0);\n    }\n\n    echo \"Installing Drupal ...\\n\";\n    $loader = require $root.'/autoload.php';\n    require_once $root.'/core/includes/install.core.inc';\n\n    $email = (string) getenv('DRUPAL_ADMIN_EMAIL');\n    $password = (string) getenv('DRUPAL_ADMIN_PASSWORD');\n\n    install_drupal($loader, [\n        'interactive' => false,\n        'site_path' => 'sites/default',\n        'parameters' => ['profile' => '', 'recipe' => 'core/recipes/standard', 'langcode' => 'en'],\n        'forms' => ['install_configure_form' => [\n            'site_name' => 'Drupal',\n            'site_mail' => $email,\n            'account' => ['name' => 'admin', 'mail' => $email, 'pass' => ['pass1' => $password, 'pass2' => $password]],\n            'enable_update_status_module' => true,\n            'enable_update_status_emails' => null,\n        ]],\n    ]);\n\n    if (! drupal_is_installed()) {\n        throw new RuntimeException('the installer stopped before the end');\n    }\n\n    // Drupal's own recipes for the two content types most sites start with. Without them there is nothing to write in yet.\n    foreach (['page_content_type', 'article_tags'] as $recipe) {\n        passthru('/opt/drupal/vendor/bin/dr recipe core/recipes/'.$recipe.' --no-interaction --no-ansi --quiet', $code);\n\n        if ($code !== 0) {\n            fwrite(STDERR, 'The recipe '.$recipe.\" could not be applied. Drupal works without it.\\n\");\n        }\n    }\n\n    echo \"Drupal is installed.\\n\";\n} catch (Throwable $error) {\n    // The class only: a database error can name the password.\n    fwrite(STDERR, 'Drupal could not be installed: '.$error::class.\"\\n\");\n    exit(1);\n}\n",
+        "/drupal-init/settings.php": "<?php\n\n/*\n * Drupal's settings for this site, copied to sites/default/settings.php on the first start.\n * The database, the address and the secrets come from the container's environment.\n */\n\n$databases['default']['default'] = [\n    'driver' => 'mysql',\n    'namespace' => 'Drupal\\\\mysql\\\\Driver\\\\Database\\\\mysql',\n    'autoload' => 'core/modules/mysql/src/Driver/Database/mysql/',\n    'host' => 'db',\n    'port' => '3306',\n    'database' => 'drupal',\n    'username' => 'drupal',\n    'password' => (string) getenv('DRUPAL_DB_PASSWORD'),\n    'prefix' => '',\n    'init_commands' => ['isolation_level' => 'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED'],\n];\n\n$settings['hash_salt'] = (string) getenv('DRUPAL_HASH_SALT');\n$settings['config_sync_directory'] = '../config/sync';\n$settings['file_private_path'] = '/opt/drupal/private';\n$settings['update_free_access'] = false;\n$settings['entity_update_batch_size'] = 50;\n$settings['file_scan_ignore_directories'] = ['node_modules', 'bower_components'];\n$settings['container_yamls'][] = $app_root.'/'.$site_path.'/services.yml';\n\n// Only this site's own domain is answered.\n$settings['trusted_host_patterns'] = ['^'.preg_quote((string) parse_url((string) getenv('DRUPAL_URL'), PHP_URL_HOST)).'$', '^localhost$'];\n\n// The container's port is published on this server's loopback address only, so the caller is always the panel's web server.\n$settings['reverse_proxy'] = true;\n$settings['reverse_proxy_addresses'] = [$_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'];\n\n// Your own settings: create settings.local.php next to this file.\nif (is_file($app_root.'/'.$site_path.'/settings.local.php')) {\n    include $app_root.'/'.$site_path.'/settings.local.php';\n}\n"
+    },
+    "first_run_claim": null,
+    "volume_mounts": [
+        {
+            "volume": "sv-app-4242_code",
+            "path": "/opt/drupal"
+        },
+        {
+            "volume": "sv-app-4242_db",
+            "path": "/var/lib/mysql"
+        }
+    ],
+    "docker_secret_keys": [
+        "ADMIN_PASSWORD",
+        "DB_PASSWORD",
+        "DB_ROOT_PASSWORD",
+        "HASH_SALT"
+    ],
+    "installer": "App\\Services\\Server\\Applications\\Installers\\DockerAppInstaller",
+    "catalog": {
+        "en": {
+            "title": "Drupal",
+            "tagline": "A flexible CMS for websites of any size"
+        },
+        "es": {
+            "title": "Drupal",
+            "tagline": "Un CMS flexible para sitios web de cualquier tamaño"
+        },
+        "de": {
+            "title": "Drupal",
+            "tagline": "Ein flexibles CMS für Websites jeder Größe"
+        },
+        "fr": {
+            "title": "Drupal",
+            "tagline": "Un CMS flexible pour des sites web de toute taille"
+        },
+        "pt": {
+            "title": "Drupal",
+            "tagline": "Um CMS flexível para sites de qualquer tamanho"
+        },
+        "ja": {
+            "title": "Drupal",
+            "tagline": "あらゆる規模のサイトに対応する柔軟なCMS"
+        },
+        "ru": {
+            "title": "Drupal",
+            "tagline": "Гибкая CMS для сайтов любого размера"
+        },
+        "hi": {
+            "title": "Drupal",
+            "tagline": "हर आकार की वेबसाइट के लिए लचीला CMS"
+        }
+    },
+    "catalog_en": {
+        "name": "drupal",
+        "icon": "drupal",
+        "category": "cms",
+        "popular": false,
+        "method": "one_click",
+        "serving_profile": "docker",
+        "needs_database": false,
+        "accepted_engines": [],
+        "available": true,
+        "has_installer": true
+    }
+}

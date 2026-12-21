@@ -1,0 +1,134 @@
+{
+    "schema": 1,
+    "slug": "drupal",
+    "version": 1,
+    "title": "Drupal",
+    "tagline": {
+        "en": "A flexible CMS for websites of any size",
+        "es": "Un CMS flexible para sitios web de cualquier tamaño",
+        "de": "Ein flexibles CMS für Websites jeder Größe",
+        "fr": "Un CMS flexible pour des sites web de toute taille",
+        "pt": "Um CMS flexível para sites de qualquer tamanho",
+        "ja": "あらゆる規模のサイトに対応する柔軟なCMS",
+        "ru": "Гибкая CMS для сайтов любого размера",
+        "hi": "हर आकार की वेबसाइट के लिए लचीला CMS"
+    },
+    "category": "cms",
+    "icon": "drupal",
+    "popular": false,
+    "catalog_order": 910,
+    "docs_url": "https://www.drupal.org/docs",
+    "images": {
+        "app": {
+            "ref": "drupal:11.5.1-php8.5-apache",
+            "tested": [
+                "drupal:11.5.1-php8.5-apache"
+            ]
+        },
+        "db": {
+            "ref": "mariadb:11.8.9",
+            "tested": [
+                "mariadb:11.8.9"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "drupal",
+            "role": "app"
+        },
+        {
+            "name": "db",
+            "role": "database"
+        }
+    ],
+    "container_port": 80,
+    "memory_floor": "1g",
+    "volumes": {
+        "code": "/opt/drupal",
+        "db": "/var/lib/mysql"
+    },
+    "secrets": [
+        {
+            "key": "ADMIN_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_ROOT_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "HASH_SALT",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "DRUPAL_URL",
+    "inputs": [
+        {
+            "name": "admin_email",
+            "required": true
+        }
+    ],
+    "starter_files": [
+        {
+            "path": "/drupal-init/start.sh",
+            "source": "starter/start.sh"
+        },
+        {
+            "path": "/drupal-init/install.php",
+            "source": "starter/install.php"
+        },
+        {
+            "path": "/drupal-init/settings.php",
+            "source": "starter/settings.php"
+        }
+    ],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "url",
+                "path": "/user/login"
+            },
+            {
+                "label": "username",
+                "value": "admin"
+            },
+            {
+                "label": "email",
+                "input": "admin_email"
+            },
+            {
+                "label": "password",
+                "secret": "ADMIN_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "Drupal is installed on the first start, before Apache serves anything, so its web installer is never public: a starter script (drupal-init/start.sh in the site folder) runs Drupal's own installer with Drupal's standard recipe, then its recipes for the content types Basic page and Article (Drupal itself starts without any), the username admin, the admin email you enter and a generated password. They are read only at that moment: change them later in Drupal. The first start takes about a minute.",
+        "The whole project (/opt/drupal: core, vendor, modules, themes, uploaded files, private files and exported configuration) is in one volume, because Drupal is managed with Composer: modules you add with composer require stay when the container is made again. For the same reason a newer image does not update an existing site: run composer update \"drupal/core-*\" --with-all-dependencies and then update.php.",
+        "sites/default/settings.php reads the database, the address and the secrets from the environment, so a domain change in the panel also updates the trusted host. Add your own settings in settings.local.php next to it.",
+        "Uploads up to 64 MB are allowed (PHP itself allows 2 MB). Outgoing email needs an SMTP module, because the container has no mail program.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ],
+    "cli_examples": [
+        {
+            "label": "Add a module with Composer",
+            "command": "cd /opt/drupal && composer require drupal/admin_toolbar"
+        },
+        {
+            "label": "Rebuild all caches",
+            "command": "su -p www-data -s /bin/sh -c \"/opt/drupal/vendor/bin/dr cache:rebuild\""
+        }
+    ]
+}

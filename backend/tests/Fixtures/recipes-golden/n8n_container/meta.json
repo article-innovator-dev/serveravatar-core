@@ -1,0 +1,130 @@
+{
+    "slug": "n8n_container",
+    "container_port": 5678,
+    "volume_roles": {
+        "data": "/home/node/.n8n"
+    },
+    "generated_secrets": [
+        "ENCRYPTION_KEY",
+        "OWNER_PASSWORD"
+    ],
+    "complex_secrets": [
+        "OWNER_PASSWORD"
+    ],
+    "panel_only_secrets": [],
+    "url_env_key": "N8N_EDITOR_BASE_URL",
+    "default_memory_limit": "1g",
+    "method": "one_click",
+    "serving_profile": "docker",
+    "needs_database": false,
+    "features": [
+        "app_dashboard",
+        "app_domain",
+        "app_log",
+        "app_backup",
+        "app_file",
+        "app_security",
+        "app_firewall",
+        "app_bot_blocker",
+        "app_fail2ban",
+        "app_container",
+        "app_compose"
+    ],
+    "category": "automation",
+    "icon": "n8n",
+    "popular": false,
+    "fields": [
+        {
+            "name": "memory_limit",
+            "label": "Memory limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "1g",
+            "help": "Optional. The most memory this app's own container may use. Left empty it gets 1g, which is what this app has been measured to need — set it lower and the app may not start, and it will fail as a 502 with nothing about memory to explain it. Any database this app brings has its own separate ceiling."
+        },
+        {
+            "name": "cpu_limit",
+            "label": "CPU limit",
+            "type": "text",
+            "required": false,
+            "advanced": false,
+            "placeholder": "No limit",
+            "help": "Optional. How many CPU cores this app's own container may use — 1 for one full core, 0.5 for half. This server has 4, and Docker will not start a container asking for more. Left empty there is no CPU limit at all. Going past this does not kill anything; the container waits, so the symptom is slowness rather than an error. Any database this app brings is not limited by it."
+        },
+        {
+            "name": "admin_email",
+            "label": "Admin email",
+            "type": "email",
+            "required": true,
+            "advanced": false,
+            "placeholder": "you@example.com"
+        }
+    ],
+    "rule_keys": [
+        "memory_limit",
+        "cpu_limit",
+        "admin_email"
+    ],
+    "starter_files": {
+        "/n8n-init/owner.js": "// Creates n8n's owner account once, so that no visitor can claim a new n8n first.\n// It runs beside n8n at every start and stops as soon as the account exists.\nconst account = { email: process.env.OWNER_EMAIL, firstName: 'Admin', lastName: 'Owner', password: process.env.OWNER_PASSWORD };\nconst sleep = (ms) => new Promise((done) => setTimeout(done, ms));\n\n(async () => {\n  for (let second = 0; second < 600; second++) {\n    try {\n      const answer = await fetch('http://127.0.0.1:5678/rest/owner/setup', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify(account),\n      });\n\n      // The account exists already.\n      if (answer.status === 400) return;\n\n      // While n8n starts, it answers every request with 200 and a waiting page: only the account itself counts.\n      const { data } = await answer.json();\n\n      if (data?.email) {\n        console.log('The n8n owner account was created.');\n        return;\n      }\n    } catch {\n      // n8n does not listen yet, or shows its waiting page.\n    }\n\n    await sleep(500);\n  }\n\n  console.error('The n8n owner account could not be created.');\n})();\n"
+    },
+    "first_run_claim": null,
+    "volume_mounts": [
+        {
+            "volume": "sv-app-4242_data",
+            "path": "/home/node/.n8n"
+        }
+    ],
+    "docker_secret_keys": [
+        "ENCRYPTION_KEY",
+        "OWNER_PASSWORD"
+    ],
+    "installer": "App\\Services\\Server\\Applications\\Installers\\DockerAppInstaller",
+    "catalog": {
+        "en": {
+            "title": "n8n",
+            "tagline": "Workflow automation (fair-code licence)"
+        },
+        "es": {
+            "title": "n8n",
+            "tagline": "Automatización de flujos de trabajo (licencia fair-code)"
+        },
+        "de": {
+            "title": "n8n",
+            "tagline": "Workflow-Automatisierung (Fair-Code-Lizenz)"
+        },
+        "fr": {
+            "title": "n8n",
+            "tagline": "Automatisation de flux de travail (licence fair-code)"
+        },
+        "pt": {
+            "title": "n8n",
+            "tagline": "Automação de fluxos de trabalho (licença fair-code)"
+        },
+        "ja": {
+            "title": "n8n",
+            "tagline": "ワークフロー自動化 (フェアコードライセンス)"
+        },
+        "ru": {
+            "title": "n8n",
+            "tagline": "Автоматизация рабочих процессов (лицензия fair-code)"
+        },
+        "hi": {
+            "title": "n8n",
+            "tagline": "वर्कफ़्लो स्वचालन (fair-code लाइसेंस)"
+        }
+    },
+    "catalog_en": {
+        "name": "n8n_container",
+        "icon": "n8n",
+        "category": "automation",
+        "popular": false,
+        "method": "one_click",
+        "serving_profile": "docker",
+        "needs_database": false,
+        "accepted_engines": [],
+        "available": true,
+        "has_installer": true
+    }
+}

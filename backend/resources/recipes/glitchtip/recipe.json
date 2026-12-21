@@ -1,0 +1,99 @@
+{
+    "schema": 1,
+    "slug": "glitchtip",
+    "version": 1,
+    "title": "GlitchTip",
+    "tagline": {
+        "en": "Collects errors from your websites and apps, compatible with Sentry",
+        "es": "Reúne los errores de tus sitios y aplicaciones, compatible con Sentry",
+        "de": "Sammelt Fehler deiner Websites und Apps, kompatibel mit Sentry",
+        "fr": "Collecte les erreurs de vos sites et applications, compatible avec Sentry",
+        "pt": "Reúne os erros dos seus sites e aplicativos, compatível com Sentry",
+        "ja": "サイトやアプリのエラーを収集、Sentry互換",
+        "ru": "Собирает ошибки ваших сайтов и приложений, совместим с Sentry",
+        "hi": "आपकी वेबसाइटों और ऐप्स की त्रुटियाँ इकट्ठा करता है, Sentry के साथ संगत"
+    },
+    "category": "monitoring",
+    "icon": "glitchtip",
+    "popular": false,
+    "catalog_order": 950,
+    "docs_url": "https://glitchtip.com/documentation",
+    "images": {
+        "app": {
+            "ref": "glitchtip/glitchtip:7.0.2",
+            "tested": [
+                "glitchtip/glitchtip:7.0.2"
+            ]
+        },
+        "db": {
+            "ref": "postgres:17.11-alpine",
+            "tested": [
+                "postgres:17.11-alpine"
+            ]
+        }
+    },
+    "services": [
+        {
+            "name": "glitchtip",
+            "role": "app"
+        },
+        {
+            "name": "db",
+            "role": "database"
+        }
+    ],
+    "container_port": 8000,
+    "memory_floor": "768m",
+    "volumes": {
+        "uploads": "/code/uploads",
+        "db": "/var/lib/postgresql/data"
+    },
+    "secrets": [
+        {
+            "key": "ADMIN_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "DB_PASSWORD",
+            "complexity": "alnum",
+            "panel_only": false
+        },
+        {
+            "key": "SECRET_KEY",
+            "complexity": "alnum",
+            "panel_only": false
+        }
+    ],
+    "url_env_key": "GLITCHTIP_DOMAIN",
+    "inputs": [
+        {
+            "name": "admin_email",
+            "required": true
+        }
+    ],
+    "starter_files": [],
+    "first_run": {
+        "kind": "credentials",
+        "credentials": [
+            {
+                "label": "email",
+                "input": "admin_email"
+            },
+            {
+                "label": "password",
+                "secret": "ADMIN_PASSWORD"
+            }
+        ]
+    },
+    "after_install": null,
+    "hook": null,
+    "notes": [
+        "The start command creates the administrator from the admin email you enter and a generated password, only while GlitchTip has no user at all. Change the password later in GlitchTip.",
+        "Sign-up is closed (ENABLE_USER_REGISTRATION=False), so strangers cannot create accounts. Add your team in the admin area at /admin/ (Users) and then invite them to your organization, or set it to True.",
+        "GlitchTip 7 runs everything in one process. Valkey is optional and left out (VALKEY_URL is empty), so PostgreSQL also holds the queue and the cache, as the official documentation describes for small servers. max_locks_per_transaction=512 is the one PostgreSQL setting it asks for.",
+        "Use the DSN of a GlitchTip project in any Sentry SDK. Uploaded source maps are in the uploads volume, events in PostgreSQL (kept for 90 days by default).",
+        "Email (alerts, invitations, password reset) is off until you set EMAIL_URL, for example smtp://user:password@host:587.",
+        "Verified live on Ubuntu 24.04 and 26.04: installed through the panel, HTTPS, first login, a real-use check, a new main domain and a reboot of the server passed; every image ref above is in its tested list."
+    ]
+}
