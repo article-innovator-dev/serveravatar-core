@@ -6720,7 +6720,7 @@
       "firstRunCredentials": "Das Panel erstellt das Administratorkonto und zeigt Ihnen dessen Passwort einmal an.",
       "firstRunClaimed": "Das Panel erstellt das Administratorkonto für die eingegebene E-Mail-Adresse.",
       "firstRunSetupWizard": "Öffnen Sie die Anwendung, um ihre eigene Einrichtung abzuschließen.",
-      "firstRunOpenRegistration": "Die erste registrierte Person wird Administrator. Öffnen Sie die Anwendung, sobald sie bereit ist.",
+      "firstRunOpenRegistration": "Erstellen Sie Ihr Konto, sobald die Anwendung bereit ist, bevor es jemand anderes tut. Prüfen Sie danach, wer sich noch registrieren darf.",
       "firstRunDefaultLogin": "Melden Sie sich mit den nach der Installation angezeigten Standardzugangsdaten an und ändern Sie sofort das Passwort.",
       "firstRunNone": "Keine Einrichtung nötig: Öffnen Sie die Anwendung und nutzen Sie sie.",
       "testedVersions": "Getestete Versionen",

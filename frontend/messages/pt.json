@@ -6720,7 +6720,7 @@
       "firstRunCredentials": "O painel cria a conta de administrador e mostra a senha uma única vez.",
       "firstRunClaimed": "O painel cria a conta de administrador para o e-mail que você informar.",
       "firstRunSetupWizard": "Abra a aplicação para concluir a configuração dela.",
-      "firstRunOpenRegistration": "A primeira pessoa que se cadastrar será o administrador. Abra a aplicação assim que estiver pronta.",
+      "firstRunOpenRegistration": "Crie sua conta assim que a aplicação estiver pronta, antes que outra pessoa o faça. Depois verifique quem mais pode se cadastrar.",
       "firstRunDefaultLogin": "Entre com as credenciais padrão exibidas após a instalação e troque a senha imediatamente.",
       "firstRunNone": "Nada para configurar: abra a aplicação e use-a.",
       "testedVersions": "Versões testadas",

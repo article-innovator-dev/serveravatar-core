@@ -6720,7 +6720,7 @@
       "firstRunCredentials": "Le panneau crée le compte administrateur et vous montre son mot de passe une seule fois.",
       "firstRunClaimed": "Le panneau crée le compte administrateur pour l'adresse e-mail que vous saisissez.",
       "firstRunSetupWizard": "Ouvrez l'application pour terminer sa propre configuration.",
-      "firstRunOpenRegistration": "La première personne inscrite devient administrateur. Ouvrez l'application dès qu'elle est prête.",
+      "firstRunOpenRegistration": "Créez votre compte dès que l'application est prête, avant que quelqu'un d'autre ne le fasse. Vérifiez ensuite qui d'autre peut s'inscrire.",
       "firstRunDefaultLogin": "Connectez-vous avec les identifiants par défaut affichés après l'installation, puis changez immédiatement le mot de passe.",
       "firstRunNone": "Rien à configurer : ouvrez l'application et utilisez-la.",
       "testedVersions": "Versions testées",

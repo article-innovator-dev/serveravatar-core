@@ -6720,7 +6720,7 @@
       "firstRunCredentials": "The panel creates the admin account and shows you its password once.",
       "firstRunClaimed": "The panel creates the admin account for the email you enter.",
       "firstRunSetupWizard": "Open the application to finish its own setup.",
-      "firstRunOpenRegistration": "The first person to sign up becomes the admin. Open the application as soon as it is ready.",
+      "firstRunOpenRegistration": "Create your account as soon as the application is ready, before somebody else does. Then check who else may sign up.",
       "firstRunDefaultLogin": "Sign in with the app's default login shown after install, then change the password right away.",
       "firstRunNone": "Nothing to set up: open the application and use it.",
       "testedVersions": "Tested versions",
