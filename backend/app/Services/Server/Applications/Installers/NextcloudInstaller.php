@@ -64,12 +64,16 @@ class NextcloudInstaller extends AbstractPhpInstaller
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
+        // Nextcloud refuses to install twice.
+        $installed = $this->progress->installed();
 
-        $this->downloadAndExtract(
-            $application,
-            (string) config('server.installers.nextcloud.download_url'),
-            $documentRoot,
-        );
+        if (! $installed) {
+            $this->downloadAndExtract(
+                $application,
+                (string) config('server.installers.nextcloud.download_url'),
+                $documentRoot,
+            );
+        }
 
         $dataDir = dirname($documentRoot).'/nextcloud-data';
         $this->run('configure', ['mkdir', '-p', $dataDir], $application);
@@ -81,19 +85,21 @@ class NextcloudInstaller extends AbstractPhpInstaller
 
         $php = $this->phpCommand($application);
 
-        // Both passwords are omitted so occ prompts; the answers go in on stdin in its order:
-        // database, then admin.
-        $this->runAsSiteUser('install_app', $application, [
-            ...$php, 'occ', 'maintenance:install',
-            '--database', $this->databaseDriver($context),
-            '--database-host', (string) ($context['db_host'] ?? '127.0.0.1'),
-            ...$this->portOption($context),
-            '--database-name', (string) $context['database'],
-            '--database-user', (string) $context['db_user'],
-            '--admin-user', (string) ($application->installSettings()['admin_user'] ?? 'admin'),
-            '--admin-email', (string) ($application->installSettings()['admin_email'] ?? ''),
-            '--data-dir', $dataDir,
-        ], $context['db_password']."\n".($application->installSettings()['admin_password'] ?? '')."\n", $documentRoot);
+        if (! $installed) {
+            // Both passwords are omitted so occ prompts; the answers go in on stdin in its order:
+            // database, then admin.
+            $this->runAsSiteUser('install_app', $application, [
+                ...$php, 'occ', 'maintenance:install',
+                '--database', $this->databaseDriver($context),
+                '--database-host', (string) ($context['db_host'] ?? '127.0.0.1'),
+                ...$this->portOption($context),
+                '--database-name', (string) $context['database'],
+                '--database-user', (string) $context['db_user'],
+                '--admin-user', (string) ($application->installSettings()['admin_user'] ?? 'admin'),
+                '--admin-email', (string) ($application->installSettings()['admin_email'] ?? ''),
+                '--data-dir', $dataDir,
+            ], $context['db_password']."\n".($application->installSettings()['admin_password'] ?? '')."\n", $documentRoot);
+        }
 
         // From the CLI Nextcloud has no request to learn the hostname from and trusts only
         // localhost; without this the site refuses everyone.

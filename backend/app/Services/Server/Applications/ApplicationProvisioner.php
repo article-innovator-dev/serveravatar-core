@@ -18,6 +18,7 @@ use App\Services\Server\ServerOpsResult;
 use App\Services\Server\WebServers\WebServerManager;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
+use Throwable;
 
 /**
  * Puts an application on the server: directory, ownership, site config, and a tested reload.
@@ -419,8 +420,10 @@ class ApplicationProvisioner
      *
      * Then the test again, so a removal that did not take, or a config that was broken before this
      * site, is in the log rather than discovered by the next site to fail.
+     *
+     * @return bool whether the web server accepts its config again
      */
-    private function removeFailedConfig(WebServerDriver $driver, Application $application): void
+    private function removeFailedConfig(WebServerDriver $driver, Application $application): bool
     {
         $removed = $driver->remove($application);
         $retest = $driver->test();
@@ -432,6 +435,8 @@ class ApplicationProvisioner
                 'test_reference' => $retest->reference,
             ]);
         }
+
+        return ! $retest->failed();
     }
 
     /**
@@ -745,6 +750,45 @@ class ApplicationProvisioner
         $application->save();
     }
 
+    /**
+     * Take a one-click PHP site off the web after its setup failed ({@see Application::setupLeftOpen()}).
+     * Call it once the site is marked failed; Retry setup writes the real config again.
+     *
+     * Never throws: the setup's own error is the one to report.
+     */
+    public function closeFailedSetup(Application $application): void
+    {
+        if (! $application->setupLeftOpen()) {
+            return;
+        }
+
+        try {
+            $driver = $this->webServers->driver();
+            $context = ['feature' => 'application', 'op' => 'close_failed_setup', 'application' => $application->id];
+
+            // Never served: the setup failed before its config, or the config was refused and taken out.
+            if (! $this->serverOps->probe(['test', '-e', $driver->configPath($application)], $context)->ok) {
+                return;
+            }
+
+            $this->ensureDisabledPage();
+
+            $applied = $driver->apply($application->load('domains'), $this->documentRoot($application));
+
+            // No site at all is better than an open install page. Still refused then: another site's config
+            // is the broken one, and a reload would only put the rest at risk.
+            if (($applied->failed() || $driver->test()->failed()) && ! $this->removeFailedConfig($driver, $application)) {
+                Log::channel('server-ops')->error('a failed setup could not be taken off the web', ['application' => $application->id]);
+
+                return;
+            }
+
+            $driver->reload();
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
     private function disabledPageRoot(): string
     {
         return rtrim((string) config('server.disabled_page_root'), '/');
@@ -789,16 +833,18 @@ class ApplicationProvisioner
     }
 
     /**
-     * A placeholder is a courtesy for a site with nothing in it yet. Two kinds of site must not get
+     * A placeholder is a courtesy for a site with nothing in it yet. Three kinds of site must not get
      * one:
      *
+     *  - a retry of a site whose application is installed: it would overwrite the application's own
+     *    `index.php`.
      *  - a git site, whose content arrives from the repository: `git clone` refuses a non-empty
      *    destination, so a placeholder would break the first deploy of every git application.
      *  - a clone target, which is about to have another site's files rsynced over it.
      */
     private function wantsPlaceholder(Application $application, bool $skipInstaller): bool
     {
-        return ! $skipInstaller && $application->site_type !== 'git';
+        return ! $skipInstaller && $application->site_type !== 'git' && ! $this->progress->installed();
     }
 
     private function placeholderPath(Application $application, string $documentRoot): string

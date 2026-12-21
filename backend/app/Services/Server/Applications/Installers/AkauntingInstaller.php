@@ -33,26 +33,29 @@ class AkauntingInstaller extends AbstractPhpInstaller
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
-        $settings = $application->installSettings();
+        // Akaunting refuses to install twice.
+        if (! $this->progress->installed()) {
+            $settings = $application->installSettings();
 
-        $this->downloadAndExtract($application, null, $documentRoot);
+            $this->downloadAndExtract($application, null, $documentRoot);
 
-        // Supply every value: an omitted one becomes an empty default, not a prompt.
-        $this->runAsSiteUser('install_app', $application, [
-            ...$this->phpCommand($application), 'artisan', 'install',
-            '--db-host='.($context['db_host'] ?? '127.0.0.1'),
-            '--db-port='.($context['db_port'] ?? 3306),
-            '--db-name='.$context['database'],
-            '--db-username='.$context['db_user'],
-            '--db-prefix='.($settings['table_prefix'] ?? ''),
-            '--company-name='.($settings['company_name'] ?? $application->name),
-            '--company-email='.($settings['company_email'] ?? $settings['admin_email'] ?? ''),
-            '--admin-email='.($settings['admin_email'] ?? ''),
-            '--locale='.($settings['locale'] ?? 'en-GB'),
-            '--db-password='.$context['db_password'],
-            '--admin-password='.($settings['admin_password'] ?? ''),
-            '--no-interaction',
-        ], null, $documentRoot);
+            // Supply every value: an omitted one becomes an empty default, not a prompt.
+            $this->runAsSiteUser('install_app', $application, [
+                ...$this->phpCommand($application), 'artisan', 'install',
+                '--db-host='.($context['db_host'] ?? '127.0.0.1'),
+                '--db-port='.($context['db_port'] ?? 3306),
+                '--db-name='.$context['database'],
+                '--db-username='.$context['db_user'],
+                '--db-prefix='.($settings['table_prefix'] ?? ''),
+                '--company-name='.($settings['company_name'] ?? $application->name),
+                '--company-email='.($settings['company_email'] ?? $settings['admin_email'] ?? ''),
+                '--admin-email='.($settings['admin_email'] ?? ''),
+                '--locale='.($settings['locale'] ?? 'en-GB'),
+                '--db-password='.$context['db_password'],
+                '--admin-password='.($settings['admin_password'] ?? ''),
+                '--no-interaction',
+            ], null, $documentRoot);
+        }
 
         // Recurring invoices, reminders and other scheduled work run from Laravel's scheduler.
         $this->scheduleCron($application, $documentRoot, 'artisan schedule:run', '* * * * *', 'scheduler');

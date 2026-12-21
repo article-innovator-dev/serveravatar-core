@@ -173,7 +173,6 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
         // from the original attempt.
         $application->update([
             'status' => ApplicationStatus::Provisioning,
-            'steps' => [],
             'reference' => null,
             'provisioning_started_at' => now(),
         ]);
@@ -223,6 +222,9 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
                 'failed_reason' => $e->reason,
                 'reference' => $e->reference,
             ]);
+
+            // First: anything that throws below must not leave the application's install page open.
+            $provisioner->closeFailedSetup($application);
 
             $runs->fail($run, $e->step, $e->reason, $e->reference);
 
@@ -282,10 +284,16 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
                 'reference' => $reference,
             ]);
 
+        $application = Application::find($this->applicationId);
+
+        // Also for a run that was already marked failed: it may have died right after that.
+        if ($application !== null) {
+            app(ApplicationProvisioner::class)->closeFailedSetup($application);
+        }
+
         if ($updated === 1) {
             app(ApplicationRuns::class)->failOpen($this->applicationId, ApplicationRun::INSTALL, 'worker', $reference);
 
-            $application = Application::find($this->applicationId);
             app(ActivityLogger::class)->log('application.provision_failed', $application, [
                 'name' => $application?->name,
                 'step' => 'worker',

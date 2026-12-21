@@ -134,6 +134,8 @@ class StrandedProvisioning
 
         $application->refresh();
 
+        app(ApplicationProvisioner::class)->closeFailedSetup($application);
+
         $this->activity->log('application.provision_failed', $application, [
             'name' => $application->name,
             'step' => 'worker',

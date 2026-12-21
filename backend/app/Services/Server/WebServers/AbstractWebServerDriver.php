@@ -549,6 +549,12 @@ abstract class AbstractWebServerDriver implements WebServerDriver
         $profile = (string) $application->serving_profile;
         $profile = self::VHOST_PROFILE_ALIASES[$profile] ?? $profile;
 
+        // Decided here, so no later change to the site (a domain, a certificate) opens it again.
+        if ($application->setupLeftOpen()) {
+            $profile = 'static';
+            $documentRoot = rtrim((string) config('server.disabled_page_root'), '/');
+        }
+
         $view = "server.vhosts.{$this->name()}.{$profile}";
 
         abort_unless(View::exists($view), 500);
@@ -613,7 +619,7 @@ abstract class AbstractWebServerDriver implements WebServerDriver
             'tlsFallback' => $this->certificateFiles->fallbackPaths(),
             // A disabled site's vhost serves the shared "unavailable" page as 503 (a 200 told
             // monitors and crawlers the site was up).
-            'disabled' => $application->disabled_at !== null,
+            'disabled' => $application->disabled_at !== null || $application->setupLeftOpen(),
             // Paths the site type ships `.htaccess` deny rules for: Apache reads those itself,
             // nginx and OpenLiteSpeed render these.
             'deniedPaths' => $siteType?->deniedPaths() ?? [],

@@ -185,6 +185,8 @@ class InstallerManager
             throw $this->databaseFailure($application, $engine, $e);
         }
 
+        // An application an earlier attempt installed went with its database, which is gone.
+        $this->progress->notInstalled();
         $this->progress->record('create_database');
 
         return $this->connectionContext($engine, $database->name, $name, $password);

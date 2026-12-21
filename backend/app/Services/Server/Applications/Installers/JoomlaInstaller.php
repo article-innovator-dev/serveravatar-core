@@ -62,6 +62,11 @@ class JoomlaInstaller extends AbstractPhpInstaller
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
+        // Joomla refuses to install twice, and downloading it again would put its public installer back.
+        if ($this->progress->installed()) {
+            return;
+        }
+
         $settings = $application->installSettings();
 
         $this->downloadAndExtract($application, null, $documentRoot);

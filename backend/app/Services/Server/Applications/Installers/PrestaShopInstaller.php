@@ -56,6 +56,14 @@ class PrestaShopInstaller extends AbstractPhpInstaller
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
+        // PrestaShop refuses to install twice, and downloading it again would put its wizard back.
+        if ($this->progress->installed()) {
+            $this->removeWizard($application, $documentRoot);
+            $this->assertInstalled($application, $documentRoot);
+
+            return;
+        }
+
         $settings = $application->installSettings();
 
         $release = $this->release($application);
@@ -165,6 +173,8 @@ class PrestaShopInstaller extends AbstractPhpInstaller
                 return;
             }
         }
+
+        $this->progress->notInstalled();
 
         throw new ProvisioningFailedException('install_app', (string) Str::uuid());
     }

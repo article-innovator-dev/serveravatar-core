@@ -53,6 +53,24 @@ class MauticInstaller extends AbstractPhpInstaller implements ApplicationUpdater
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
+        // Left alone once it is installed: a second install starts with a config without the URL,
+        // and that opens Mautic's own public installer.
+        if (! $this->progress->installed()) {
+            $this->installMautic($application, $documentRoot, $context);
+        }
+
+        $this->assertInstalled($application, $documentRoot);
+
+        $this->scheduleJobs($application, $documentRoot);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     *
+     * @throws ProvisioningFailedException
+     */
+    private function installMautic(Application $application, string $documentRoot, array $context): void
+    {
         $settings = $application->installSettings();
 
         $this->downloadAndExtract($application, null, $documentRoot);
@@ -97,16 +115,27 @@ class MauticInstaller extends AbstractPhpInstaller implements ApplicationUpdater
             '--force',
             '--no-interaction',
         ], null, $documentRoot);
+    }
 
-        // "Already installed" and a declined step-zero recommendation both exit 0, so query a
-        // table the installer creates instead of trusting the exit code. Read-only, no credentials.
-        $this->runAsSiteUser('verify_install', $application, [
-            ...$this->phpCommand($application), 'bin/console', 'doctrine:query:sql',
-            'SELECT COUNT(*) FROM users',
-            '--no-interaction',
-        ], null, $documentRoot);
+    /**
+     * "Already installed" and a declined step-zero recommendation both exit 0, so query a table the
+     * installer creates instead of trusting the exit code. Read-only, no credentials.
+     *
+     * @throws ProvisioningFailedException
+     */
+    private function assertInstalled(Application $application, string $documentRoot): void
+    {
+        try {
+            $this->runAsSiteUser('verify_install', $application, [
+                ...$this->phpCommand($application), 'bin/console', 'doctrine:query:sql',
+                'SELECT COUNT(*) FROM users',
+                '--no-interaction',
+            ], null, $documentRoot);
+        } catch (ProvisioningFailedException $e) {
+            $this->progress->notInstalled();
 
-        $this->scheduleJobs($application, $documentRoot);
+            throw $e;
+        }
     }
 
     /**

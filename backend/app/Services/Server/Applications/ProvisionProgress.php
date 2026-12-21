@@ -29,11 +29,33 @@ class ProvisionProgress
     /**
      * Begin recording for an application, discarding any previous run. The empty list is
      * persisted at once so a retry does not show the old attempt's progress.
+     *
+     * Except `install_app` of a PHP site: once its application is installed, no later attempt
+     * undoes that. {@see installed()}, {@see Application::setupLeftOpen()}
      */
     public function open(Application $application): void
     {
         $this->application = $application;
-        $this->steps = [];
+        $this->steps = $application->serving_profile === 'php' && in_array('install_app', (array) $application->steps, true)
+            ? ['install_app']
+            : [];
+
+        $this->persist();
+    }
+
+    /**
+     * Whether the application's own setup has finished, in this attempt or an earlier one. Most
+     * applications refuse to be installed twice, so a retry then does only what comes after.
+     */
+    public function installed(): bool
+    {
+        return in_array('install_app', $this->steps, true);
+    }
+
+    /** The installer reported success, but a check found nothing installed: a retry installs again. */
+    public function notInstalled(): void
+    {
+        $this->steps = array_values(array_diff($this->steps, ['install_app']));
 
         $this->persist();
     }
@@ -49,6 +71,11 @@ class ProvisionProgress
         }
 
         if ($this->steps !== [] && end($this->steps) === $step) {
+            return;
+        }
+
+        // Still there from an earlier attempt ({@see open()}).
+        if ($step === 'install_app' && ($this->steps[0] ?? null) === $step) {
             return;
         }
 

@@ -148,6 +148,14 @@ class ApplicationController extends Controller
             ], 202);
         }
 
+        // Nothing failed, so there is nothing to retry: the installer would run over a working site, and a
+        // failure would take it off the web.
+        if ($application->status === ApplicationStatus::Active) {
+            return response()->json([
+                'application' => ApplicationResource::make($application->fresh(['systemUser']))->resolve(),
+            ], 202);
+        }
+
         // Persist before dispatch: a fast worker could otherwise mark the site active first.
         $application->update(['status' => ApplicationStatus::Provisioning, 'failed_step' => null, 'failed_reason' => null, 'reference' => null]);
 

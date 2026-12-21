@@ -1252,6 +1252,8 @@ that needs a different one is a new site.
 
 Re-run provisioning after a failure. Dispatches `ProvisionApplication` job.
 
+Until then, a one-click **PHP** site whose setup stopped before the application was installed answers every visitor with `503` and the "unavailable" page. Its files are in the web root by then, the application's own install page included, and whoever opened that first would become the administrator. This call serves the site again, for its installer. A site whose application had finished installing stays online, and its application is not installed a second time. On a working (`active`) site the call changes nothing and returns the application as it is.
+
 **Response `202`:** `{"application": {"id": 1, "status": "provisioning", "failed_step": null, "reference": null}}`
 
 ---

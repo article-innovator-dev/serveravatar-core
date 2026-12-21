@@ -73,8 +73,12 @@ class MoodleInstaller extends AbstractPhpInstaller implements ApplicationUpdater
     public function install(Application $application, string $documentRoot, array $context): void
     {
         $settings = $application->installSettings();
+        // Moodle refuses to install twice.
+        $installed = $this->progress->installed();
 
-        $this->downloadAndExtract($application, null, $documentRoot);
+        if (! $installed) {
+            $this->downloadAndExtract($application, null, $documentRoot);
+        }
 
         // Uploads, caches and sessions: must stay outside the web root, or every submission is a URL.
         $dataDir = dirname($documentRoot).'/moodledata';
@@ -104,20 +108,22 @@ class MoodleInstaller extends AbstractPhpInstaller implements ApplicationUpdater
         $php = $this->phpCommand($application);
         $adminUser = (string) ($settings['admin_user'] ?? 'admin');
 
-        // The password here is deliberately disposable (see the class note).
-        // `-d max_input_vars` on the interpreter, not the site's php.ini: the installer refuses
-        // to run below 5000 (CLI default 1000), and this avoids editing a php.ini the user may
-        // own. The site's own pool needs the setting separately for the browser.
-        $this->runAsSiteUser('install_app', $application, [
-            ...$php, '-d', 'max_input_vars='.self::MIN_INPUT_VARS,
-            'admin/cli/install_database.php',
-            '--agree-license',
-            '--adminuser='.$adminUser,
-            '--adminemail='.($settings['admin_email'] ?? ''),
-            '--fullname='.($settings['site_name'] ?? $application->name),
-            '--shortname='.($settings['short_name'] ?? Str::limit(Str::slug((string) $application->name), 20, '')),
-            '--adminpass='.$this->throwawayPassword(),
-        ], null, $documentRoot);
+        if (! $installed) {
+            // The password here is deliberately disposable (see the class note).
+            // `-d max_input_vars` on the interpreter, not the site's php.ini: the installer refuses
+            // to run below 5000 (CLI default 1000), and this avoids editing a php.ini the user may
+            // own. The site's own pool needs the setting separately for the browser.
+            $this->runAsSiteUser('install_app', $application, [
+                ...$php, '-d', 'max_input_vars='.self::MIN_INPUT_VARS,
+                'admin/cli/install_database.php',
+                '--agree-license',
+                '--adminuser='.$adminUser,
+                '--adminemail='.($settings['admin_email'] ?? ''),
+                '--fullname='.($settings['site_name'] ?? $application->name),
+                '--shortname='.($settings['short_name'] ?? Str::limit(Str::slug((string) $application->name), 20, '')),
+                '--adminpass='.$this->throwawayPassword(),
+            ], null, $documentRoot);
+        }
 
         // The real password, on stdin: with a username, reset_password.php asks for one thing only.
         $this->runAsSiteUser('set_password', $application, [

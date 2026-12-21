@@ -43,6 +43,7 @@ function provisionWith(Application $site, ?Throwable $failure = null): void
     test()->mock(ApplicationProvisioner::class, function ($mock) use ($failure) {
         $expectation = $mock->shouldReceive('provision');
         $failure ? $expectation->andThrow($failure) : $expectation->andReturn(['directory', 'compose_up']);
+        $mock->shouldReceive('closeFailedSetup');
     });
 
     (new ProvisionApplication($site->id))->handle(app(ApplicationProvisioner::class), app(ActivityLogger::class));

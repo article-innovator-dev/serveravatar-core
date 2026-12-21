@@ -13,6 +13,7 @@ use App\Exceptions\Server\Application\SystemUserMissingException;
 use App\Rules\ContainerMountPath;
 use App\Services\Applications\SiteTypeManager;
 use App\Services\Server\Applications\ContainerEnvFile;
+use App\Services\Server\Applications\InstallerManager;
 use App\Services\Server\WebServers\WebServerManager;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -295,6 +296,22 @@ class Application extends Model
     public function isStaging(): bool
     {
         return $this->production_application_id !== null;
+    }
+
+    /**
+     * A one-click PHP site whose setup failed before the application was installed. Its own install page
+     * is then in the public web root, and whoever opens that first becomes the administrator (on
+     * WordPress the database details are already filled in), so the vhost serves the "unavailable" page
+     * until Retry setup.
+     */
+    public function setupLeftOpen(): bool
+    {
+        return $this->status === ApplicationStatus::Failed
+            && $this->serving_profile === 'php'
+            && app(InstallerManager::class)->hasInstaller((string) $this->site_type)
+            // Recorded once the application's own setup has finished, and kept by every retry: the site
+            // works from then on, whatever stops a later step.
+            && ! in_array('install_app', (array) $this->steps, true);
     }
 
     /** Set only on a clone — the application it was cloned from. Informational only. */
