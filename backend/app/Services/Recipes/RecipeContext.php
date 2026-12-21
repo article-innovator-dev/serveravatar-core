@@ -20,7 +20,9 @@ final class RecipeContext
             'db_memory_limit' => (string) config('server.docker.default_db_memory_limit', '512m'),
             'cpu_limit' => $application->cpu_limit ?: null,
             'url' => $url,
-            'domain' => (string) $application->domain,
+            // From the address, not from the record: when the main domain changes, the compose file is written
+            // before the record has the new name.
+            'domain' => (string) (parse_url($url, PHP_URL_HOST) ?: $application->domain),
             'site_root' => rtrim($documentRoot, '/'),
         ];
 

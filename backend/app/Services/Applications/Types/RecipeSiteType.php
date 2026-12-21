@@ -65,6 +65,15 @@ final class RecipeSiteType extends AbstractDockerAppType
         return $this->recipe->urlEnvKey;
     }
 
+    /**
+     * Whether the compose file holds the site's address: the full URL, or only the domain, as in a
+     * list of allowed hosts. An app that keeps the old name there refuses visitors on the new one.
+     */
+    public function knowsItsAddress(): bool
+    {
+        return array_intersect(['url', 'domain'], $this->recipe->template->placeholders()) !== [];
+    }
+
     public function defaultMemoryLimit(): ?string
     {
         return $this->recipe->memoryFloor;

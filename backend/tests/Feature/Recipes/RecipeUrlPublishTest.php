@@ -2,6 +2,7 @@
 
 use App\Enums\ApplicationStatus;
 use App\Exceptions\Server\Application\ProvisioningFailedException;
+use App\Services\Recipes\RecipeRegistry;
 use App\Services\Server\Applications\ContainerSupervisor;
 use App\Services\Server\Applications\Installers\DockerAppInstaller;
 use App\Services\Server\ManagedFile;
@@ -19,6 +20,29 @@ function recipeDisk(string $contents): void
         ->andReturn(new ServerOpsResult(true, 'disk-reference', Process::result(output: $contents), answered: true));
     app()->instance(ManagedFile::class, $files);
 }
+
+dataset('shipped recipes that hold their address', function () {
+    foreach (glob(__DIR__.'/../../../resources/recipes/*/compose.yml.tpl') as $template) {
+        if (preg_match('/\{\{ (url|domain) \}\}/', file_get_contents($template))) {
+            yield basename(dirname($template)) => [basename(dirname($template))];
+        }
+    }
+});
+
+// The main domain changes while the record still has the old one (ChangePrimaryDomain). An app that keeps
+// the old name in its allowed hosts refuses every visitor on the new one.
+it('writes the new name everywhere when the main domain changes', function (string $slug) {
+    config(['recipes.path' => resource_path('recipes')]);
+    app(RecipeRegistry::class)->flush();
+    $site = recipeInstall(recipeSite($slug, ['domain' => 'first.test', 'docker_secrets' => null]));
+    expect($site->compose)->toContain('first.test');
+
+    app(DockerAppInstaller::class)->syncUrl($site, 'https://second.test');
+
+    expect($site->domain)->toBe('first.test')
+        ->and($site->fresh()->compose)->toContain('second.test')->not->toContain('first.test')
+        ->and($site->fresh()->docker_secrets)->toBe($site->docker_secrets);
+})->with('shipped recipes that hold their address');
 
 it('publishes and applies a changed canonical URL for an active recipe without rotating secrets', function () {
     $site = recipeInstall(recipeSite());

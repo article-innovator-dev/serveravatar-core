@@ -32,10 +32,9 @@ use Throwable;
  * `DockerResources::ensureFor()` and `ContainerSupervisor::apply()` do that on the provisioning
  * path right after this.
  *
- * The rendered file is stored per site: ordinary container deploys use the stored compose rather
- * than silently re-rendering current defaults. URL-aware recipes are re-rendered by `syncUrl()` on
- * domain changes and during `sites:resync`, so a recipe template or image-default change can reach
- * existing sites and must preserve compatibility.
+ * The rendered file is stored per site and stays: a container deploy, a panel update or a newer
+ * recipe never changes the version or the settings an app runs with. Only the site's own address in
+ * it follows the domain and the certificate ({@see syncUrl()}).
  */
 class DockerAppInstaller implements SiteInstaller
 {
@@ -92,20 +91,21 @@ class DockerAppInstaller implements SiteInstaller
      *
      * Ghost builds every link and redirect from `url`, so a primary-domain change leaves assets
      * and login pointing at the old host. The compose file holds that value, so reconciling it
-     * means re-rendering and bringing the container up again.
+     * means writing the file again and bringing the container up on it.
+     *
+     * A caller that has to take a change back puts the previous `compose` text back first; calling
+     * this with the previous URL then publishes exactly that text.
      */
     public function syncUrl(Application $application, string $url): void
     {
         $type = $this->typeFor($application);
 
-        // Nothing to reconcile for an app that is never told its URL (Metabase, Wiki.js keep it in
+        // Nothing to reconcile for an app that is never told its address (Metabase, Wiki.js keep it in
         // their database), so a re-render would restart a container for no reason.
-        if ($type === null || $type->urlEnvKey() === null) {
+        if ($type === null || ! $type->knowsItsAddress()) {
             return;
         }
 
-        // No `str_contains($compose, 'url:')` guard: the key differs per app (`url` vs `URL`), and
-        // re-rendering unconditionally is correct since the file derives entirely from the record.
         $secrets = $this->storedSecrets($application);
 
         // An app that HAS secrets and has none stored predates the column or was not installed by
@@ -117,7 +117,7 @@ class DockerAppInstaller implements SiteInstaller
         }
 
         $previous = $application->compose;
-        $rendered = $this->renderFor($application, $url);
+        $rendered = $this->withAddress($application, $url);
 
         // Installation publishes later through the provisioner. A disabled
         // application must never be started by a URL or certificate change;
@@ -171,6 +171,60 @@ class DockerAppInstaller implements SiteInstaller
 
             throw $exception;
         }
+    }
+
+    /**
+     * The site's compose file with `$url` as its address.
+     *
+     * A file exactly as the panel writes it is rendered again. Any other file was changed in the Compose
+     * editor (or comes from an earlier recipe): the owner's settings and image versions stay, and only the
+     * site's own address in it is changed. Rendering that one again on every panel update would throw the
+     * owner's changes away and put an upgraded app back on an older version.
+     */
+    private function withAddress(Application $application, string $url): ?string
+    {
+        $stored = (string) $application->compose;
+
+        if (trim($stored) === '') {
+            return $this->renderFor($application, $url);
+        }
+
+        // Every address the panel can have written it for: an install writes https before the certificate
+        // is there, and after a domain change the old name is an alias.
+        $names = [$application->domain, parse_url($url, PHP_URL_HOST), ...$application->domains()->pluck('domain')];
+
+        foreach (array_unique(array_filter($names)) as $name) {
+            foreach (['https', 'http'] as $scheme) {
+                if ($this->renderFor($application, $scheme.'://'.$name) === $stored) {
+                    return $this->renderFor($application, $url);
+                }
+            }
+        }
+
+        return $this->readdress($stored, $application->url(), $url);
+    }
+
+    /**
+     * Change the site's own address in a file, and nothing that only looks like it: `mail.example.com`,
+     * `me@example.com` and a folder named after the domain stay. So does a line that already has the new
+     * domain, because the owner prepared it (a list of allowed hosts with both names).
+     */
+    private function readdress(string $compose, string $from, string $to): string
+    {
+        $old = (string) parse_url($from, PHP_URL_HOST);
+        $new = (string) parse_url($to, PHP_URL_HOST);
+        $end = '(?![a-z0-9-]|\.[a-z0-9])';
+        $name = fn (string $host): string => '~(?<![a-z0-9@._-])(?<!(?<!/)/)'.preg_quote($host, '~').$end.'~i';
+
+        return implode("\n", array_map(function (string $line) use ($from, $to, $old, $new, $end, $name): string {
+            if ($old !== $new && preg_match($name($new), $line) === 1) {
+                return $line;
+            }
+
+            $line = (string) preg_replace('~'.preg_quote($from, '~').$end.'~i', $to, $line);
+
+            return $old === $new ? $line : (string) preg_replace($name($old), $new, $line);
+        }, explode("\n", $compose)));
     }
 
     /**

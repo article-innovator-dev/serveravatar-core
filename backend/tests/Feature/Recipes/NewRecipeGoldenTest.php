@@ -4,6 +4,7 @@ use App\Models\Application;
 use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Services\Applications\SiteTypeManager;
+use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\InstallerManager;
 use App\Services\Server\Applications\Installers\DockerAppInstaller;
 use App\Services\Server\HostCpus;
@@ -84,7 +85,10 @@ it('renders the same compose with limits', function (string $slug) {
 })->with('new golden apps');
 
 it('re-renders the same compose when the url is synced', function (string $slug) {
-    $installed = newGoldenInstall(newGoldenSite($slug));
+    // Installed in the folder the panel gives this site, so the stored file is the panel's own.
+    $site = newGoldenSite($slug);
+    app(DockerAppInstaller::class)->install($site, app(ApplicationProvisioner::class)->documentRoot($site), []);
+    $installed = $site->fresh();
     $before = $installed->compose;
     app(DockerAppInstaller::class)->syncUrl($installed->fresh(), 'http://'.Golden::domain($slug));
     $after = $installed->fresh()->compose;

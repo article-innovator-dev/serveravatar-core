@@ -40,7 +40,8 @@ class UploadCertificate
      */
     public function execute(Application $application, array $data): Certificate
     {
-        $previousUrl = $application->fresh(['certificate'])->url();
+        $before = $application->fresh(['certificate']);
+        $previousUrl = $before->url();
         $previousCertificate = $application->certificate?->only([
             'type', 'status', 'domains', 'certificate_path', 'private_key_path',
             'chain_path', 'uploaded_private_key', 'force_https', 'auto_renew',
@@ -128,6 +129,7 @@ class UploadCertificate
 
             try {
                 $restored = $application->fresh(['domains', 'certificate', 'systemUser']);
+                $restored->forceFill(['compose' => $before->compose])->save();
                 $this->installers->syncUrl($restored, $previousUrl);
                 $this->vhost->execute($restored);
             } catch (Throwable) {

@@ -33,7 +33,8 @@ class RemoveCertificate
         $application = $certificate->application;
         $type = $certificate->type;
         $previousStatus = $certificate->status;
-        $previousUrl = $application->fresh(['certificate'])->url();
+        $before = $application->fresh(['certificate']);
+        $previousUrl = $before->url();
 
         // The pair only: an uploaded chain is bundled into the `.crt`, and a stale
         // `chain_path` can point into /etc/letsencrypt, which the directory guard refuses.
@@ -64,6 +65,7 @@ class RemoveCertificate
 
             try {
                 $restored = $application->fresh(['domains', 'certificate', 'systemUser']);
+                $restored->forceFill(['compose' => $before->getAttribute('compose')])->save();
                 $this->installers->syncUrl($restored, $previousUrl);
                 $this->vhost->execute($restored);
             } catch (Throwable) {

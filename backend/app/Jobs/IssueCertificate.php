@@ -152,6 +152,7 @@ class IssueCertificate implements ShouldQueue
         $targetUrl = $certificate->covers((string) $application->domain)
             ? 'https://'.$application->domain
             : 'http://'.$application->domain;
+        $compose = $application->getAttribute('compose');
 
         try {
             // Reconcile before advertising the certificate as active: if the application's own
@@ -179,6 +180,7 @@ class IssueCertificate implements ShouldQueue
             app(CertificateExpiry::class)->recheckServed($certificate->fresh());
         } catch (Throwable $exception) {
             try {
+                $application->forceFill(['compose' => $compose])->save();
                 $installers->syncUrl($application, $previousUrl);
             } catch (Throwable) {
                 // Preserve the original failure reference.

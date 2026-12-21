@@ -37,7 +37,8 @@ class ChangePrimaryDomain
         $previousPrimary = $application->domains()
             ->where('type', DomainType::Primary->value)
             ->firstOrFail();
-        $previousUrl = $application->fresh(['certificate'])->url();
+        $before = $application->fresh(['certificate']);
+        $previousUrl = $before->url();
         $certificate = $application->certificate;
         $scheme = $certificate?->servable() && $certificate->covers($domain->domain)
             ? 'https'
@@ -66,6 +67,7 @@ class ChangePrimaryDomain
 
             try {
                 $restored = $application->fresh(['domains', 'certificate', 'systemUser']);
+                $restored->forceFill(['compose' => $before->compose])->save();
                 $this->installers->syncUrl($restored, $previousUrl);
                 $this->vhost->execute($restored);
             } catch (Throwable) {
