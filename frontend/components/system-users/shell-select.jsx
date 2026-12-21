@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { setSystemUserShell } from "@/lib/api/system-users";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ReasonTooltip } from "@/components/ui/reason-tooltip";
+import { apiMessage } from "@/lib/api/error-message";
+import { useRefresh } from "@/hooks/use-refresh";
+import { offeredShells } from "@/lib/system-users/offered-shells";
+import { ShellOption } from "@/components/system-users/shell-option";
+
+export function ShellSelect({ user, shells = [], canManage = true, className }) {
+  const t = useTranslations("systemUsers");
+  const { refresh, refreshThen } = useRefresh();
+  const [busy, setBusy] = useState(false);
+  // Keep the selection visible until the refreshed props include the new shell.
+  const [asked, setAsked] = useState(null);
+
+  const shown = asked !== null && asked !== user.shell ? asked : user.shell;
+
+  const current = shells.find((entry) => entry.value === shown);
+  const label =
+    (shown === user.shell ? user.shell_title : null) ?? current?.title ?? shown;
+
+  if (!canManage) {
+    return <span className="text-xs text-muted-foreground">{label}</span>;
+  }
+
+  async function onChange(value) {
+    setBusy(true);
+    setAsked(value);
+    try {
+      await setSystemUserShell(user.id, value);
+      refreshThen(() => {
+        toast.success(t("toast.shellChanged"));
+        setBusy(false);
+      });
+    } catch (error) {
+      setAsked(null);
+      setBusy(false);
+      if (error?.response?.status === 404) {
+        toast.info(t("toast.alreadyGone", { username: user.username }));
+        refresh();
+        return;
+      }
+      toast.error(apiMessage(error, t("toast.shellFailed")));
+    }
+  }
+
+  const options = shells.length
+    ? offeredShells(shells, user.shell)
+    :
+      [{ value: user.shell, title: label, description: "", allows_login: null }];
+
+  return (
+    <Select value={shown} disabled={busy} onValueChange={onChange}>
+      <SelectTrigger aria-label={t("access.shell")} className={cn("h-8 w-auto max-w-72 text-xs", className)}>
+        {/* Radix would also copy the item's description into the trigger. */}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <SelectValue>{label}</SelectValue>
+          {busy ? <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : null}
+        </span>
+      </SelectTrigger>
+      <SelectContent className="max-w-[min(26rem,calc(100vw-2rem))]">
+        {options.map((shell) => {
+          const blocked = user.ssh_access && shell.allows_login === false;
+          return (
+            <ReasonTooltip key={shell.value} reason={blocked ? t("shellNeedsLogin") : null}>
+              <SelectItem value={shell.value} disabled={blocked}>
+                <ShellOption shell={shell} />
+              </SelectItem>
+            </ReasonTooltip>
+          );
+        })}
+      </SelectContent>
+    </Select>
+  );
+}
