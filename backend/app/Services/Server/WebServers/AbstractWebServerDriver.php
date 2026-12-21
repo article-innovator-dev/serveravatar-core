@@ -11,6 +11,7 @@ use App\Models\Application;
 use App\Models\ApplicationPhpSettings;
 use App\Models\ApplicationWafRule;
 use App\Services\Applications\SiteTypeManager;
+use App\Services\Applications\Types\RecipeSiteType;
 use App\Services\Server\Applications\ApplicationLogDirectory;
 use App\Services\Server\Applications\PanelDirectory;
 use App\Services\Server\Applications\SiteRootLock;
@@ -623,6 +624,8 @@ abstract class AbstractWebServerDriver implements WebServerDriver
             // Paths the site type ships `.htaccess` deny rules for: Apache reads those itself,
             // nginx and OpenLiteSpeed render these.
             'deniedPaths' => $siteType?->deniedPaths() ?? [],
+            // A one-click container app brings no files of its owner's that could leak through it.
+            'oneClickContainer' => $siteType instanceof RecipeSiteType,
             // Directories with their own front controller, which Apache gets
             // from the application's own `.htaccess`.
             'subdirectoryFrontControllers' => $siteType?->subdirectoryFrontControllers() ?? [],

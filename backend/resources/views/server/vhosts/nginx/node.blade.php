@@ -193,10 +193,18 @@ server {
     }
 
     {{-- Version control and dotfiles must never be served. Ahead of the proxy
-         so it applies even though the app, not nginx, owns the routing. --}}
+         so it applies even though the app, not nginx, owns the routing.
+         In a one-click container app a dot further down the address is its user's own data (`.gitignore` in
+         Gitea, a hidden file in Nextcloud, an object in an S3 bucket), so only the top level is closed. --}}
+@if ($oneClickContainer)
+    location ~ ^/\.(?!well-known) {
+        deny all;
+    }
+@else
     location ~ /\.(?!well-known) {
         deny all;
     }
+@endif
 
     {{-- The per-site folder: every `*.conf` the user or an addon put there, loaded last in the server
          block ({@see \App\Services\Server\WebServers\SiteConfFolder}). --}}

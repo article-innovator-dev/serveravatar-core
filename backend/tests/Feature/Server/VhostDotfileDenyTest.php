@@ -4,6 +4,7 @@ use App\Models\Application;
 use App\Models\SystemUser;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Php\PoolManager;
+use App\Services\Server\WebServers\NginxDriver;
 use App\Services\Server\WebServers\WebServerManager;
 use Illuminate\Support\Facades\Process;
 
@@ -119,6 +120,33 @@ it('keeps the ACME challenge path reachable while denying dotfiles', function ()
         }
     }
 });
+
+it('closes only the top level for a one-click container app', function (string $type, string $profile, array $refused, array $reachesTheApp) {
+    $site = Application::forceCreate([
+        'system_user_id' => $this->application->system_user_id, 'name' => 'Code', 'slug' => 'code', 'domain' => 'code.example.com',
+        'site_type' => $type, 'serving_profile' => $profile, 'status' => 'active', 'web_root' => '/', 'app_port' => 3300,
+    ]);
+    $files = app(NginxDriver::class)->configFiles($site->load('systemUser'), app(ApplicationProvisioner::class)->documentRoot($site));
+
+    expect(preg_match_all('/location ~ (\S+) \{\s*deny all;/', implode("\n", array_filter($files)), $rules))->toBeGreaterThan(0);
+
+    foreach (array_unique($rules[1]) as $rule) {
+        foreach ($refused as $path) {
+            expect(preg_match('~'.$rule.'~', $path))->toBe(1, "{$path} must be refused by {$rule}");
+        }
+        foreach ([...$reachesTheApp, '/', '/.well-known/acme-challenge/token'] as $path) {
+            expect(preg_match('~'.$rule.'~', $path))->toBe(0, "{$path} must reach the app, {$rule} refuses it");
+        }
+    }
+})->with([
+    // A repository's own files, a hidden file in the cloud, an object in a bucket: the user's data, not the app's.
+    'Gitea' => ['gitea', 'docker', ['/.env', '/.git/config'], ['/me/site/src/branch/main/.github/workflows/ci.yml', '/me/site/raw/branch/main/.gitignore', '/me/site.git/info/refs']],
+    'Nextcloud' => ['nextcloud_container', 'docker', ['/.env', '/.git/config'], ['/remote.php/dav/files/admin/.bashrc']],
+    'RustFS' => ['rustfs', 'docker', ['/.env'], ['/backups/.probe-1.bin']],
+    // The owner's own code: closed at every level.
+    'own container' => ['docker', 'docker', ['/.env', '/api/.env', '/api/.git/config'], []],
+    'Node.js from Git' => ['git', 'node', ['/.env', '/api/.env', '/api/.git/config'], []],
+]);
 
 it('keeps everything the panel writes outside the served directory', function () {
     // The Basic Auth credential, PHP sessions, PHP error log, WAF detect log and pre-push
