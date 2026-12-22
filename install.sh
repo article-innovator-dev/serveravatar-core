@@ -3932,6 +3932,7 @@ configure_ols() {
     run mkdir -p "$vhost_dir" "/usr/local/lsws/conf/vhosts" "${vhost_dir}/logs"
 
     ensure_ols_context_paths
+    ensure_ols_worker_user "$conf"
     ensure_ols_dynamic_response_limit "$conf"
 
     write_ols_vhost "$vhost_dir"
@@ -4052,6 +4053,22 @@ ensure_ols_context_paths() {
     run chown -R "${APP_USER}:${APP_USER}" \
         "${APP_DIR}/backend/public/.well-known" \
         "${APP_DIR}/frontend/.next"
+}
+
+# Keep OpenLiteSpeed's workers on its server user, ${OLS_USER}.
+#
+# Since 1.9.6 a new installation ships `workerUser lswrkr`, an account of its own for the workers.
+# Everything the panel lets the web server read (its own code and socket, every site's files and
+# logs) is granted to ${OLS_USER}, so with that line every request is answered with a 403 and nobody
+# can log in. Without it the workers run as the server user, as before 1.9.6 and on every server
+# that was upgraded to it. Commented out like LiteSpeed's own package does when the account is missing.
+ensure_ols_worker_user() {
+    local conf="$1"
+
+    grep -qE '^[[:space:]]*workerUser[[:space:]]+[^[:space:]]' "$conf" || return 0
+
+    run sed -i -E 's|^([[:space:]]*)(workerUser[[:space:]])|\1#\2|' "$conf"
+    ok "OpenLiteSpeed workers run as ${OLS_USER}"
 }
 
 # Lift OpenLiteSpeed's cap on dynamically generated responses.

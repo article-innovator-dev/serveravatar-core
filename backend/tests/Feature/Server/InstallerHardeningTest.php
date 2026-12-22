@@ -669,7 +669,7 @@ describe('a rejected OpenLiteSpeed config on a re-run restores this run\'s copy'
             run() { case "$1" in mkdir|cp) "$@" ;; *) : ;; esac; }
             step() { :; }
             die() { echo "DIE: $*"; exit 1; }
-            install_ols_packages() { :; }; ensure_ols_context_paths() { :; }; ensure_ols_dynamic_response_limit() { :; }
+            install_ols_packages() { :; }; ensure_ols_context_paths() { :; }; ensure_ols_worker_user() { :; }; ensure_ols_dynamic_response_limit() { :; }
             write_ols_vhost() { :; }; write_ols_api_vhost() { :; }; harden_ols_webadmin() { :; }
             systemctl() { echo "systemctl $*"; }; systemd-tmpfiles() { :; }
             register_ols_panel_vhost() { echo "BROKEN" >>"$1"; }

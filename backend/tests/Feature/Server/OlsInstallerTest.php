@@ -280,6 +280,42 @@ it('converges when the installer is re-run', function () {
     expect(applyOlsRewrite($once))->toBe($once);
 });
 
+it('keeps the workers on the account the panel gives its access to', function (string $line, string $expected) {
+    // OpenLiteSpeed 1.9.6 ships `workerUser lswrkr` in a new installation. The panel's code and
+    // socket and every site's files are granted to `nobody`: every request got a 403, nobody could log in.
+    $dir = sys_get_temp_dir().'/ols-worker-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+    $conf = $dir.'/httpd_config.conf';
+    $rest = "\n# Applications keep running as \"user\".\nserverName\nuser                             nobody\ngroup                            nogroup\n";
+    file_put_contents($conf, $line.$rest);
+
+    // Twice: a re-run of the installer repairs a server that has the line, and leaves a repaired one alone.
+    $script = 'set -Eeuo pipefail; run() { "$@"; }; ok() { echo "ok: $*"; }; OLS_USER=nobody
+        '.installerFn('ensure_ols_worker_user').'
+        ensure_ols_worker_user '.escapeshellarg($conf).'; ensure_ols_worker_user '.escapeshellarg($conf).'; echo done';
+    exec('bash -c '.escapeshellarg($script).' 2>&1', $out, $code);
+    $written = (string) file_get_contents($conf);
+    exec('rm -rf '.escapeshellarg($dir));
+
+    expect($code)->toBe(0, implode("\n", $out))
+        ->and(end($out))->toBe('done')
+        ->and($written)->toBe($expected.$rest);
+})->with([
+    'a new installation of 1.9.6' => ['workerUser          lswrkr', '#workerUser          lswrkr'],
+    'another account' => ["  workerUser\twww", "  #workerUser\twww"],
+    'already off' => ['#workerUser          lswrkr', '#workerUser          lswrkr'],
+    'empty, which means the server user' => ['workerUser', 'workerUser'],
+    'before 1.9.6' => ['# plain text', '# plain text'],
+]);
+
+it('sets the workers\' account before the config is tested and OpenLiteSpeed restarts', function () {
+    $body = implode("\n", installerFunction('configure_ols'));
+
+    expect(strpos($body, 'ensure_ols_worker_user "$conf"'))->toBeInt()
+        ->toBeLessThan(strpos($body, 'test_ols_config "$conf"'))
+        ->and(strpos($body, 'test_ols_config "$conf"'))->toBeLessThan(strpos($body, 'restart_ols_cold'));
+});
+
 it('hands the frontend build a tree it can still write to', function () {
     // .next is created here as root but written later by the panel account. Without the chown the
     // build would fail instead, later and with no hint about permissions.
