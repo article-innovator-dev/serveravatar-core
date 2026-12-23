@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { afterEach, before, beforeEach, describe, test } from "node:test";
 import { locales } from "../i18n/routing.js";
 import { showsCentralEntry } from "../lib/central/entry.js";
-import { centralStatusResponseSchema } from "../lib/schemas/central.js";
 import { installDom, loadComponent } from "./support/dom.mjs";
 
 installDom();
@@ -16,7 +15,7 @@ const en = messagesFor("en");
 const intl = (child, locale = "en") =>
   createElement(IntlProvider, { locale, messages: messagesFor(locale), timeZone: "UTC" }, child);
 
-const off = { enabled: false, token: null, connected: false, last_used_at: null, entry_hidden: false };
+const off = { enabled: false, token: null, connected: false, last_used_at: null };
 
 afterEach(() => {
   cleanup();
@@ -32,12 +31,7 @@ test("only administrators of a panel without a Central key see the entry", () =>
   // A white label comes from Central, so a key also means: possibly not our brand.
   assert.equal(showsCentralEntry(admin, { ...off, enabled: true }), false);
   assert.equal(showsCentralEntry(admin, { ...off, enabled: true, connected: true }), false);
-  assert.equal(showsCentralEntry(admin, { ...off, entry_hidden: true }), false);
   assert.equal(showsCentralEntry(admin, undefined), false, "an unknown state shows nothing");
-});
-
-test("a panel that doesn't know the setting yet counts as not hidden", () => {
-  assert.equal(centralStatusResponseSchema.parse({ central: { enabled: false } }).central.entry_hidden, false);
 });
 
 describe("the entry in the sidebar", () => {
@@ -109,7 +103,6 @@ describe("the entry in the sidebar", () => {
 
   for (const [why, options] of [
     ["connected to Central", { central: { ...off, enabled: true, token: "sv_central_a***" } }],
-    ["hidden by an administrator", { central: { ...off, entry_hidden: true } }],
     ["a state that could not be read", { status: 500 }],
   ]) {
     test(`it is not there: ${why}`, async (t) => {
@@ -145,29 +138,23 @@ describe("the page", () => {
     const stubs = {
       "next/navigation": stub,
       "next-intl/server": stub,
-      sonner: "tests/support/sonner-stub.js",
       "@/lib/auth/get-current-user": stub,
       "@/lib/admin/get-central": stub,
       "@/lib/server/get-server-facts": stub,
       "@/lib/branding/get-branding": stub,
-      "@/lib/api/central": stub,
       "@/components/sections/page-crumb": stub,
-      "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
     };
     ({ default: CentralPage } = await loadComponent("app/(app)/central/page.jsx", stubs));
     ({ CentralOverview } = await loadComponent("components/central/central-overview.jsx", stubs));
   });
 
   beforeEach(() => {
-    globalThis.__toasts = [];
-    globalThis.__refreshes = 0;
     globalThis.__central = {
       locale: "en",
       messages: en,
       user: { is_admin: true },
       status: { data: { central: off } },
       facts: { hostname: "web-01" },
-      save: async () => ({}),
     };
   });
 
@@ -183,13 +170,11 @@ describe("the page", () => {
     await assert.rejects(CentralPage(), /redirect \/admin\/central/);
   });
 
-  test("opens by its address when the entry is hidden, and when the state is unknown", async () => {
-    const hidden = async () => (await CentralPage()).props.children.at(-1).props;
-    assert.deepEqual(await hidden(), { hostname: "web-01", hidden: false });
-    globalThis.__central.status = { data: { central: { ...off, entry_hidden: true } } };
-    assert.equal((await hidden()).hidden, true);
+  test("names this server, and still opens when nothing about it could be read", async () => {
+    const overview = async () => (await CentralPage()).props.children.at(-1).props;
+    assert.deepEqual(await overview(), { hostname: "web-01" });
     Object.assign(globalThis.__central, { status: { data: null, failed: true }, facts: null });
-    assert.deepEqual(await hidden(), { hostname: undefined, hidden: false });
+    assert.deepEqual(await overview(), { hostname: undefined });
   });
 
   for (const locale of locales) {
@@ -197,7 +182,7 @@ describe("the page", () => {
       const messages = messagesFor(locale);
       Object.assign(globalThis.__central, { locale, messages });
       const page = messages.centralPage;
-      const { container } = render(intl(await CentralOverview({ hostname: "web-01", hidden: false }), locale));
+      const { container } = render(intl(await CentralOverview({ hostname: "web-01" }), locale));
       const text = container.textContent;
 
       assert.equal(screen.getAllByRole("heading", { level: 1 }).length, 1);
@@ -215,12 +200,13 @@ describe("the page", () => {
       assert.ok(text.includes("Acme Central"), "the brand is the panel's");
       assert.doesNotMatch(text, /ServerAvatar|[{}]|centralPage\./);
       assert.doesNotMatch(text, /[$€₹]\s?\d|\d\s?[$€₹]/, "no prices before there are any");
+      assert.equal(screen.queryAllByRole("button").length, 0, "nothing to press before Central is there");
     });
   }
 
   test("a long server name is shortened, never the words that say it is this one", async () => {
     const hostname = "ubuntu-s-1vcpu-1gb-fra1-01";
-    render(intl(await CentralOverview({ hostname, hidden: false })));
+    render(intl(await CentralOverview({ hostname })));
     const name = screen.getByText(hostname);
     assert.equal(name.classList.contains("truncate"), true);
     assert.equal(name.parentElement.textContent, `${hostname} · this server`);
@@ -228,36 +214,8 @@ describe("the page", () => {
   });
 
   test("the comparison is readable without its icons", async () => {
-    render(intl(await CentralOverview({ hostname: "web-01", hidden: false })));
+    render(intl(await CentralOverview({ hostname: "web-01" })));
     const row = screen.getByRole("row", { name: new RegExp(en.centralPage.compare.alerts.label) });
     assert.deepEqual(within(row).getAllByRole("cell").map((cell) => cell.textContent), ["No", "Yes"]);
-  });
-
-  async function press(hidden, save) {
-    globalThis.__central.save = save;
-    render(intl(await CentralOverview({ hostname: "web-01", hidden })));
-    const { hide, show } = en.centralPage;
-    fireEvent.click(screen.getByRole("button", { name: hidden ? show : hide }));
-    await waitFor(() => assert.equal(globalThis.__toasts.length, 1));
-    return globalThis.__toasts[0];
-  }
-
-  test("an administrator can hide the entry and bring it back", async (t) => {
-    const save = t.mock.fn(async () => ({}));
-    assert.deepEqual(await press(false, save), { kind: "success", message: en.centralPage.hidden });
-    cleanup();
-    globalThis.__toasts = [];
-    assert.deepEqual(await press(true, save), { kind: "success", message: en.centralPage.shown });
-    assert.deepEqual(save.mock.calls.map((call) => call.arguments[0]), [true, false]);
-    assert.equal(globalThis.__refreshes, 2, "the sidebar follows without a reload");
-  });
-
-  test("a failure says so and leaves the button usable", async () => {
-    const toast = await press(false, async () => {
-      throw new Error("network");
-    });
-    assert.equal(toast.kind, "error");
-    assert.equal(globalThis.__refreshes, 0);
-    await waitFor(() => assert.equal(screen.getByRole("button", { name: en.centralPage.hide }).disabled, false));
   });
 });

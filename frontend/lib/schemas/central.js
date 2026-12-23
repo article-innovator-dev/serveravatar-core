@@ -6,7 +6,6 @@ export const centralStatusSchema = z
     token: z.string().nullish(),
     connected: z.boolean().default(false),
     last_used_at: z.string().nullish(),
-    entry_hidden: z.boolean().default(false),
   })
   .passthrough();
 

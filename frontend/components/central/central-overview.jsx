@@ -25,7 +25,6 @@ import { getBranding } from "@/lib/branding/get-branding";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CentralScene } from "@/components/illustrations/steel/central-scene";
-import { EntryToggle } from "@/components/central/entry-toggle";
 
 const BENEFITS = [
   ["servers", LayoutGrid],
@@ -74,7 +73,7 @@ function Included({ yes, label }) {
   );
 }
 
-export async function CentralOverview({ hostname, hidden }) {
+export async function CentralOverview({ hostname }) {
   const [t, tCentral, { name: brand }] = await Promise.all([
     getTranslations("centralPage"),
     getTranslations("central"),
@@ -177,15 +176,6 @@ export async function CentralOverview({ hostname, hidden }) {
           </TableBody>
         </Table>
       </SectionCard>
-
-      <Card className={PANEL_CARD}>
-        <CardContent className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p className="min-w-0 flex-1 basis-80 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{t("closing.title")}</span> {t("closing.text")}
-          </p>
-          <EntryToggle hidden={hidden} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

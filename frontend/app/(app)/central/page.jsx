@@ -24,7 +24,7 @@ export default async function CentralPage() {
   return (
     <>
       <PageCrumb>{t("title")}</PageCrumb>
-      <CentralOverview hostname={facts?.hostname} hidden={Boolean(data?.central?.entry_hidden)} />
+      <CentralOverview hostname={facts?.hostname} />
     </>
   );
 }

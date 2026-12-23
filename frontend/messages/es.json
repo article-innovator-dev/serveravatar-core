@@ -8499,15 +8499,6 @@
         "central": "De pago"
       }
     },
-    "closing": {
-      "title": "No tienes que hacer nada.",
-      "text": "Este panel sigue funcionando por su cuenta. Cuando Central esté listo, podrás conectarlo desde aquí y desconectarlo en cualquier momento."
-    },
-    "hide": "Ocultar en la barra lateral",
-    "show": "Mostrar en la barra lateral",
-    "hidden": "Central ya no está en la barra lateral.",
-    "shown": "Central vuelve a estar en la barra lateral.",
-    "failed": "No se pudo cambiar la barra lateral. Inténtalo de nuevo.",
     "learnMore": "Lo que añade Central"
   },
   "docker": {

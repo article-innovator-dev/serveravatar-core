@@ -8499,15 +8499,6 @@
         "central": "Pago"
       }
     },
-    "closing": {
-      "title": "Você não precisa fazer nada.",
-      "text": "Este painel continua funcionando sozinho. Quando o Central estiver pronto, você poderá conectá-lo por aqui e desconectá-lo quando quiser."
-    },
-    "hide": "Ocultar na barra lateral",
-    "show": "Mostrar na barra lateral",
-    "hidden": "O Central não está mais na barra lateral.",
-    "shown": "O Central voltou à barra lateral.",
-    "failed": "Não foi possível alterar a barra lateral. Tente novamente.",
     "learnMore": "O que o Central acrescenta"
   },
   "docker": {

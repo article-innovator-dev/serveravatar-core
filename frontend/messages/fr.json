@@ -8499,15 +8499,6 @@
         "central": "Payant"
       }
     },
-    "closing": {
-      "title": "Vous n'avez rien à faire.",
-      "text": "Ce panneau continue de fonctionner seul. Quand Central sera prêt, vous pourrez le connecter d'ici et le déconnecter à tout moment."
-    },
-    "hide": "Masquer dans la barre latérale",
-    "show": "Afficher dans la barre latérale",
-    "hidden": "Central n'est plus dans la barre latérale.",
-    "shown": "Central est de nouveau dans la barre latérale.",
-    "failed": "La barre latérale n'a pas pu être modifiée. Réessayez.",
     "learnMore": "Ce que Central ajoute"
   },
   "docker": {

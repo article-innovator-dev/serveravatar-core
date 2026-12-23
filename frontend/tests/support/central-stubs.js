@@ -8,7 +8,6 @@ export const getCurrentUser = async () => now().user;
 export const getCentralStatus = async () => now().status;
 export const getServerFacts = async () => now().facts;
 export const getBranding = async () => ({ name: "Acme" });
-export const setCentralEntryHidden = (hidden) => now().save(hidden);
 export const PageCrumb = () => null;
 
 export function notFound() {

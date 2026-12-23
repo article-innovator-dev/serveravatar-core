@@ -8499,15 +8499,6 @@
         "central": "Paid"
       }
     },
-    "closing": {
-      "title": "You don't have to do anything.",
-      "text": "This panel keeps working on its own. When Central is ready, you can connect it from here, and disconnect it at any time."
-    },
-    "hide": "Hide from the sidebar",
-    "show": "Show in the sidebar",
-    "hidden": "Central is no longer in the sidebar.",
-    "shown": "Central is back in the sidebar.",
-    "failed": "The sidebar could not be changed. Try again.",
     "learnMore": "What Central adds"
   },
   "docker": {

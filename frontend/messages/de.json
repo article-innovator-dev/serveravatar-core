@@ -8499,15 +8499,6 @@
         "central": "Kostenpflichtig"
       }
     },
-    "closing": {
-      "title": "Sie müssen nichts tun.",
-      "text": "Dieses Panel funktioniert weiterhin eigenständig. Sobald Central verfügbar ist, können Sie hier eine Verbindung herstellen und sie jederzeit wieder trennen."
-    },
-    "hide": "In der Seitenleiste ausblenden",
-    "show": "In der Seitenleiste anzeigen",
-    "hidden": "Central ist nicht mehr in der Seitenleiste.",
-    "shown": "Central ist wieder in der Seitenleiste.",
-    "failed": "Die Seitenleiste konnte nicht geändert werden. Versuchen Sie es erneut.",
     "learnMore": "Das kommt mit Central dazu"
   },
   "docker": {
