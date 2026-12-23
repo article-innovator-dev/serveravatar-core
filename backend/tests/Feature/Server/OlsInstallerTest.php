@@ -224,7 +224,7 @@ it('answers for the API hostname as well as the panel one', function () {
     // catch-all removed, nothing answered for the API hostname and every panel request failed.
     $maps = implode("\n", installerFunction('ols_listener_maps'));
 
-    expect($maps)->toContain('"$PANEL_SLUG" "$PANEL_HOST"')
+    expect($maps)->toContain('"$PANEL_SLUG" "${PANEL_HOST}${EXTRA_HOST:+, ${EXTRA_HOST}}"')
         ->and($maps)->toContain('"$PANEL_SLUG" "$API_HOST"')
         // Single-host installs put both roles on one name and one vhost;
         // a second map there would name a virtual host that does not exist.
@@ -232,10 +232,11 @@ it('answers for the API hostname as well as the panel one', function () {
 
     // Both listeners: the plain one register_ols_panel_vhost() maps into, and
     // the TLS one install_ols_certificate() creates. Getting one and not the
-    // other means the panel works until the certificate lands.
+    // other means the panel works until the certificate lands. The third is
+    // update_ols_panel_maps(), which renames both on a re-run.
     $source = installerSource();
 
-    expect(substr_count($source, 'awk -v maps="$(ols_listener_maps)"'))->toBe(2)
+    expect(substr_count($source, 'awk -v maps="$(ols_listener_maps)"'))->toBe(3)
         ->and($source)->not->toContain('-v host="${PANEL_HOST}"');
 });
 

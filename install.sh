@@ -80,6 +80,7 @@ OS_VERSION_ID=""   # 22.04 | 24.04 | 26.04 — set by preflight
 OS_CODENAME=""     # jammy | noble | resolute — set by preflight
 
 DOMAIN=""          # --domain=panel.example.com  (skips nip.io entirely)
+EXTRA_HOST=""      # one more name on the panel's certificate (extra_certificate_name); none with --domain
 PUBLIC_IP=""       # the address the internet reaches this server on, saved for the panel (SERVER_PUBLIC_IP)
 ADMIN_EMAIL=""     # --email= for the Let's Encrypt account
 WANT_SSL=1         # --no-ssl
@@ -1678,7 +1679,8 @@ resolve_stack() {
 
 # ─── Hostnames ───────────────────────────────────────────────────────────────
 #
-# nip.io resolves <anything>.<ip-with-dashes>.nip.io to that IP, with no DNS to configure.
+# nip.io resolves <anything>.<ip-with-dashes>.nip.io to that IP, with no DNS to configure. sslip.io
+# does the same, with its own share of certificates at Let's Encrypt (take_sslip_names).
 # The label is separated from the IP by a dot, not a dash: that makes `panel` and `api`
 # children of one parent, so a single session cookie covers both.
 
@@ -1703,6 +1705,46 @@ lookup_public_ip() {
         10.*|127.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|169.254.*) ip="" ;;
     esac
     printf '%s' "$ip"
+}
+
+# The panel's names under $1 (nip.io or sslip.io), for the address in DASHED_IP.
+wildcard_dns_names() {
+    # A dot between the label and the dashed IP, not a dash: `panel.1-2-3-4.nip.io` and
+    # `api.1-2-3-4.nip.io` share the parent `1-2-3-4.nip.io`, which can hold one session cookie.
+    # `panel-1-2-3-4` and `api-1-2-3-4` would be unrelated siblings and login would fail.
+    COOKIE_DOMAIN="${DASHED_IP}.$1"
+    PANEL_HOST="panel.${COOKIE_DOMAIN}"
+    API_HOST="api.${COOKIE_DOMAIN}"
+    EXTRA_HOST="$(extra_certificate_name)"
+}
+
+# One more name for the panel's certificate, a new one for every install. Let's Encrypt issues the
+# same set of names five times a week, counted for everyone: on an address where that many panels had
+# been installed (reinstalls, a provider that hands addresses out again) the request for `panel.` and
+# `api.` alone was refused. The name is only checked, never used.
+#
+# A panel that has its certificate keeps the names on it, so a re-run asks for nothing new.
+extra_certificate_name() {
+    local certificate="/etc/letsencrypt/live/${PANEL_HOST}/cert.pem"
+
+    (( WANT_SSL )) || return 0
+
+    if [[ -f "$certificate" ]]; then
+        openssl x509 -in "$certificate" -noout -ext subjectAltName 2>/dev/null \
+            | grep -oE 'DNS:[^, ]+' | cut -d: -f2 \
+            | grep -vxF -e "$PANEL_HOST" -e "$API_HOST" | head -n1 || true
+        return 0
+    fi
+
+    printf 'x%s.%s' "$(od -An -tx1 -N4 /dev/urandom | tr -d ' \n')" "$COOKIE_DOMAIN"
+}
+
+# The host in the address an earlier run gave this panel, or nothing.
+saved_panel_host() {
+    local env_file="${APP_DIR}/backend/.env"
+
+    [[ -f "$env_file" ]] || return 0
+    sed -nE 's|^FRONTEND_URL="?https?://([^/":]+).*|\1|p' "$env_file" 2>/dev/null | tail -n1 || true
 }
 
 resolve_hostnames() {
@@ -1740,14 +1782,15 @@ resolve_hostnames() {
             warn "$ip is a private address — the nip.io name will only work from inside this network" ;;
     esac
 
-    # A dot between the label and the dashed IP, not a dash: `panel.1-2-3-4.nip.io` and
-    # `api.1-2-3-4.nip.io` share the parent `1-2-3-4.nip.io`, which can hold one session cookie.
-    # `panel-1-2-3-4` and `api-1-2-3-4` would be unrelated siblings and login would fail.
-    local dashed="${ip//./-}"
-    COOKIE_DOMAIN="${dashed}.nip.io"
-    PANEL_HOST="panel.${COOKIE_DOMAIN}"
-    API_HOST="api.${COOKIE_DOMAIN}"
+    DASHED_IP="${ip//./-}"
     SINGLE_HOST=0
+    # A panel that took sslip.io names keeps them on a re-run: its address must not change.
+    SAVED_PANEL_HOST="$(saved_panel_host)"
+    if [[ "$SAVED_PANEL_HOST" == "panel.${DASHED_IP}.sslip.io" ]]; then
+        wildcard_dns_names sslip.io
+    else
+        wildcard_dns_names nip.io
+    fi
     ok "panel: https://${PANEL_HOST}"
     ok "api:   https://${API_HOST}"
 }
@@ -4243,8 +4286,11 @@ install_ols_packages() {
 # OpenLiteSpeed routes by listener `map`, so the API hostname must be named here or it matches no
 # virtual host (nginx/Apache give the API its own server block). One map per name, because the
 # panel (proxy to Next) and the API (Laravel) are different vhosts.
+#
+# The panel's vhost answers for the extra certificate name too: Let's Encrypt checks every name, and
+# one that is in no map gets a 404.
 ols_listener_maps() {
-    printf '  map                     %s %s\n' "$PANEL_SLUG" "$PANEL_HOST"
+    printf '  map                     %s %s\n' "$PANEL_SLUG" "${PANEL_HOST}${EXTRA_HOST:+, ${EXTRA_HOST}}"
     (( SINGLE_HOST )) || printf '  map                     %s-api %s\n' "$PANEL_SLUG" "$API_HOST"
 }
 
@@ -4578,6 +4624,7 @@ register_ols_panel_vhost() {
     local conf="$1" vhost_dir="$2" api_vhost_dir="$3"
 
     if grep -q "^virtualHost ${PANEL_SLUG} " "$conf" 2>/dev/null; then
+        update_ols_panel_maps "$conf"
         skip "panel vhost already registered in httpd_config.conf"
         return
     fi
@@ -4663,6 +4710,28 @@ CONF
     mv -f "$tmp" "$conf"
 
     ok "panel vhost registered for ${PANEL_HOST}"
+}
+
+# The panel is registered: its own map lines, in both listeners, take the names of this run (a new
+# extra certificate name, sslip.io, another --domain). Every other line stays as it is.
+update_ols_panel_maps() {
+    local conf="$1"
+    local tmp="${conf}.panel-tmp"
+
+    awk -v maps="$(ols_listener_maps)" '
+        BEGIN {
+            count = split(maps, line, "\n")
+            for (i = 1; i <= count; i++) {
+                split(line[i], word, " ")
+                if (word[1] == "map") { fresh[word[2]] = line[i] }
+            }
+        }
+        $1 == "map" && ($2 in fresh) { print fresh[$2]; next }
+        { print }
+    ' "$conf" >"$tmp" || { rm -f "$tmp"; die "could not update the panel's names in ${conf}"; }
+    run chown --reference="$conf" "$tmp"
+    run chmod --reference="$conf" "$tmp"
+    mv -f "$tmp" "$conf"
 }
 
 # OpenLiteSpeed's WebAdmin console on :7080: bind it to the server itself and give it a random
@@ -5006,7 +5075,11 @@ configure_apache() {
 # (SINGLE_HOST).
 write_apache_panel_site() {
     local conf="/etc/apache2/sites-available/${PANEL_SLUG}.conf"
-    local api_block panel_block
+    local api_block panel_block alias_line=""
+
+    # The extra certificate name needs a site that carries it, or the catch-all answers Let's
+    # Encrypt's check with a 403. (certbot's nginx plugin needs none.)
+    [[ -z "${EXTRA_HOST:-}" ]] || alias_line=$'\n'"    ServerAlias ${EXTRA_HOST}"
 
     # The API. `AllowOverride All` because Laravel ships a .htaccess doing the front-controller
     # rewrite; duplicating it here would let two copies disagree after an upgrade.
@@ -5091,7 +5164,7 @@ ${api_block}
 </VirtualHost>
 
 <VirtualHost *:80>
-    ServerName ${PANEL_HOST}
+    ServerName ${PANEL_HOST}${alias_line}
     DocumentRoot ${APP_DIR}/frontend
 
 ${panel_block}
@@ -5452,8 +5525,9 @@ configure_tls_ols() {
     local cert key
 
     local args=(certonly --webroot -w "${APP_DIR}/backend/public"
-                --non-interactive --agree-tos -d "$PANEL_HOST")
+                --non-interactive --agree-tos --cert-name "$PANEL_HOST" -d "$PANEL_HOST")
     (( SINGLE_HOST )) || args+=(-d "$API_HOST")
+    [[ -z "${EXTRA_HOST:-}" ]] || args+=(-d "$EXTRA_HOST")
 
     if [[ -n "$ADMIN_EMAIL" ]]; then
         args+=(-m "$ADMIN_EMAIL")
@@ -5486,16 +5560,12 @@ configure_tls_ols() {
             '/usr/local/lsws/bin/lswsctrl restart' >"${hook_dir}/sv-oss-reload"
         run chmod 0755 "${hook_dir}/sv-oss-reload"
         ok "renewals reload OpenLiteSpeed"
+    elif can_take_sslip_names; then
+        take_sslip_names
+        configure_tls_ols
+        return
     else
-        # As on the nginx path: nip.io shares one Let's Encrypt rate limit, so failing here is common
-        # and must not fail the install. Self-signed beats plaintext.
-        warn "could not get a Let's Encrypt certificate (see $LOG_FILE)"
-        if [[ -z "$DOMAIN" ]]; then
-            warn "nip.io shares one certificate rate limit globally, so this is common"
-            warn "re-run later, or use --domain=your.own.domain for a reliable certificate"
-        fi
-        say "     falling back to a self-signed certificate so traffic is still encrypted"
-
+        warn_no_certificate
         make_self_signed_certificate
 
         cert="/etc/ssl/${PANEL_SLUG}/cert.pem"
@@ -5636,8 +5706,17 @@ configure_tls() {
     local plugin="--nginx"
     [[ "$WEB_SERVER" == "apache" ]] && plugin="--apache"
 
-    local args=("$plugin" --non-interactive --agree-tos --redirect -d "$PANEL_HOST")
-    (( SINGLE_HOST )) || args+=(-d "$API_HOST")
+    local hosts=(-d "$PANEL_HOST") args install=()
+    (( SINGLE_HOST )) || hosts+=(-d "$API_HOST")
+
+    if [[ -z "${EXTRA_HOST:-}" ]]; then
+        args=("$plugin" --non-interactive --agree-tos --redirect "${hosts[@]}")
+    else
+        # Issued for every name, then installed for the real ones: only those have a site to put it
+        # in, and certbot 1.21 (Ubuntu 22.04) breaks off in Apache's config on the extra one.
+        args=(certonly "$plugin" --non-interactive --agree-tos --cert-name "$PANEL_HOST" "${hosts[@]}" -d "$EXTRA_HOST")
+        install=(install "$plugin" --non-interactive --redirect --cert-name "$PANEL_HOST" "${hosts[@]}")
+    fi
 
     if [[ -n "$ADMIN_EMAIL" ]]; then
         args+=(-m "$ADMIN_EMAIL")
@@ -5645,7 +5724,8 @@ configure_tls() {
         args+=(--register-unsafely-without-email)
     fi
 
-    if certbot_issue "${args[@]}"; then
+    if certbot_issue "${args[@]}" \
+        && { (( ${#install[@]} == 0 )) || certbot "${install[@]}" >>"$LOG_FILE" 2>&1; }; then
         ok "Let's Encrypt certificate issued"
         [[ "$WEB_SERVER" == "apache" ]] || panel_listen_http2 "/etc/nginx/sites-available/${PANEL_SLUG}.conf"
         TLS_STATE="letsencrypt"
@@ -5653,15 +5733,13 @@ configure_tls() {
         return
     fi
 
-    # Expected often: nip.io is not on the Public Suffix List, so every *.nip.io certificate counts
-    # against one shared 50-per-week Let's Encrypt limit. The install must not fail because of it.
-    warn "could not get a Let's Encrypt certificate (see $LOG_FILE)"
-    if [[ -z "$DOMAIN" ]]; then
-        warn "nip.io shares one certificate rate limit globally, so this is common"
-        warn "re-run later, or use --domain=your.own.domain for a reliable certificate"
+    if can_take_sslip_names; then
+        take_sslip_names
+        configure_tls
+        return
     fi
 
-    say "     falling back to a self-signed certificate so traffic is still encrypted"
+    warn_no_certificate
     make_self_signed_certificate
 
     if [[ "$WEB_SERVER" == "apache" ]]; then
@@ -5799,23 +5877,68 @@ panel_listen_http2() {
     fi
 }
 
-# certbot, with a short retry while Ubuntu's updates run beside it: their needrestart hook can
-# restart the web server mid-challenge. Retries once after 10 s, then once after they release the
-# package lock (three tries at most, within Let's Encrypt's 5 failed validations per host per
-# hour). Never fatal: callers fall back to a self-signed certificate.
+# Let's Encrypt refused the last request because this week's certificates are used up: for exactly these
+# names, or for everybody's names under nip.io. Asking again changes nothing.
+certificates_used_up() {
+    [[ "${CERTBOT_OUTPUT:-}" == *"too many certificates"* ]]
+}
+
+# The last request failed on the way: Let's Encrypt did not get through to this server, got no DNS answer
+# or was busy. Often gone seconds later. A name that does not exist is not that.
+certbot_failed_for_now() {
+    [[ "${CERTBOT_OUTPUT:-}" != *NXDOMAIN* ]] \
+        && grep -qE 'Type: +(connection|dns|serverInternal)|Service busy|Max retries exceeded|Read timed out' <<<"${CERTBOT_OUTPUT:-}"
+}
+
+# nip.io has no certificates left (its users all over the world share them) and the panel can take
+# sslip.io names instead: nothing has stored its address yet. Not with --domain, and not on a re-run of
+# a panel people already know by its nip.io address.
+can_take_sslip_names() {
+    [[ -z "$DOMAIN" && "${COOKIE_DOMAIN:-}" == *.nip.io && "${SAVED_PANEL_HOST:-}" != "$PANEL_HOST" ]] \
+        && certificates_used_up
+}
+
+take_sslip_names() {
+    warn "nip.io has no Let's Encrypt certificates left this week; this panel uses sslip.io instead"
+    wildcard_dns_names sslip.io
+    ok "panel: https://${PANEL_HOST}"
+    ok "api:   https://${API_HOST}"
+    configure_web_server
+}
+
+# No certificate, on either path. Never fatal: self-signed beats plaintext.
+warn_no_certificate() {
+    warn "could not get a Let's Encrypt certificate (see $LOG_FILE)"
+    if grep -qE 'Type: +connection' <<<"${CERTBOT_OUTPUT:-}"; then
+        warn "Let's Encrypt could not reach this server: open ports 80 and 443 in your provider's firewall"
+    fi
+    say "     falling back to a self-signed certificate so traffic is still encrypted"
+}
+
+# certbot, three tries at most (Let's Encrypt allows 5 failed validations per host per hour):
+#   * while Ubuntu's updates run beside it, their needrestart hook can restart the web server
+#     mid-challenge: once more after 10 s, then once after they release the package lock;
+#   * after a failure on the way (certbot_failed_for_now): again after 10 s.
+# Never fatal: callers fall back to a self-signed certificate.
 certbot_issue() {
     local attempt
 
     progress_start "getting a certificate from Let's Encrypt" certificate
     for attempt in 1 2 3; do
-        if certbot "$@" >>"$LOG_FILE" 2>&1; then
+        if CERTBOT_OUTPUT="$(certbot "$@" 2>&1)"; then
+            printf '%s\n' "$CERTBOT_OUTPUT" >>"$LOG_FILE"
             progress_stop
             return 0
         fi
-        if (( attempt == 3 )) || ! package_manager_busy; then
+        printf '%s\n' "$CERTBOT_OUTPUT" >>"$LOG_FILE"
+        if (( attempt == 3 )) || certificates_used_up; then
             break
         fi
-        if (( attempt == 1 )); then
+        if ! package_manager_busy; then
+            certbot_failed_for_now || break
+            say "     Let's Encrypt did not get through; trying again in 10 s"
+            sleep 10
+        elif (( attempt == 1 )); then
             say "     certbot failed while Ubuntu's updates were running; trying again in 10 s"
             sleep 10
         else
@@ -6649,7 +6772,7 @@ finish() {
 
     if [[ "${TLS_STATE:-none}" == "self-signed" ]]; then
         printf '  Your browser will warn about the certificate. To replace it with a\n'
-        printf '  real one once a rate-limit slot frees up:\n'
+        printf '  real one, make sure ports 80 and 443 are open to the internet, then:\n'
         printf '    %s\n\n' "$(certificate_hint)"
     fi
 

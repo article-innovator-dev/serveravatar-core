@@ -143,7 +143,7 @@ describe('certbot', function () {
             sleep() { echo "SLEPT $1"; }
             wait_for_apt_lock() { echo "WAITED $*"; }
             progress_start() { :; }; progress_stop() { :; }
-            certbot_issue --nginx -d panel.example.test && echo "ISSUED" || echo "NOT ISSUED"', 'certbot_issue');
+            certbot_issue --nginx -d panel.example.test && echo "ISSUED" || echo "NOT ISSUED"', 'certificates_used_up', 'certbot_failed_for_now', 'certbot_issue');
         unlink($codesFile);
 
         return $run;

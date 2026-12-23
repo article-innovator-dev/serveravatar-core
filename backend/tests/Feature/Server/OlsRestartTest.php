@@ -155,7 +155,7 @@ describe('N1: install.sh restarts OpenLiteSpeed cold where its listeners move', 
         foreach (['up' => 0, 'down' => 1] as $state => $status) {
             $script = 'set -Eeuo pipefail
                 warn() { echo "warn: $*"; }; ok() { :; }; say() { :; }
-                '.installerFn('configure_tls_ols').'
+                '.installerFunctions('configure_tls_ols', 'can_take_sslip_names', 'warn_no_certificate').'
                 wait_for_ols_serving() { echo "wait_for_ols_serving $*"; return '.$status.'; }
                 certbot_issue() { echo "certbot_issue"; return 1; }
                 make_self_signed_certificate() { :; }; install_ols_certificate() { :; }

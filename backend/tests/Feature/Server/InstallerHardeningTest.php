@@ -127,7 +127,7 @@ describe('OpenLiteSpeed reloads after its certificate renews', function () {
     function olsTls(bool $issued): array
     {
         $root = installerTempDir();
-        $run = installerBash(installerRooted(installerFunctions('configure_tls_ols', 'make_self_signed_certificate'), $root, ['/etc/letsencrypt/', '/etc/ssl/']).'
+        $run = installerBash(installerRooted(installerFunctions('configure_tls_ols', 'can_take_sslip_names', 'warn_no_certificate', 'make_self_signed_certificate'), $root, ['/etc/letsencrypt/', '/etc/ssl/']).'
             run() { "$@"; }
             certbot_issue() { '.($issued ? 'return 0' : 'return 1').'; }
             install_ols_certificate() { echo "install_ols_certificate $3"; }

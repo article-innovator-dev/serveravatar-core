@@ -161,7 +161,7 @@ that fits:
 
 **Your own address for the panel.** Point a domain such as `panel.example.com` to your server, then add
 `--domain=panel.example.com` to the command. Without it, the panel gets an address based on the server's IP.
-That works too, but your browser may show a certificate warning.
+That works too, with its own HTTPS certificate.
 
 **Only want to look?** Add `--dry-run`. The installer then checks your server and shows its plan, without
 changing anything. `bash install.sh --help` lists all options.
