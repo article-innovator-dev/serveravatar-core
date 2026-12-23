@@ -1,7 +1,9 @@
+import Link from "@/components/ui/app-link";
 import { getTranslations } from "next-intl/server";
 import { getCentralStatus } from "@/lib/admin/get-central";
 import { CentralPanel } from "@/components/admin/central/central-panel";
 import { LoadFailed } from "@/components/data-table/load-failed";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const dynamic = "force-dynamic";
@@ -12,14 +14,25 @@ export async function generateMetadata() {
 }
 
 export default async function AdminCentralPage() {
-  const [t, { data, failed, status, failure, message }] = await Promise.all([
+  const [t, tPage, { data, failed, status, failure, message }] = await Promise.all([
     getTranslations("central"),
+    getTranslations("centralPage"),
     getCentralStatus(),
   ]);
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} subtitle={t("pageSubtitle")} />
+      <PageHeader
+        title={t("title")}
+        subtitle={t("pageSubtitle")}
+        actions={
+          failed || data?.central?.enabled ? null : (
+            <Button asChild variant="outline">
+              <Link href="/central" prefetch={false}>{tPage("learnMore")}</Link>
+            </Button>
+          )
+        }
+      />
 
       {failed ? (
         <LoadFailed status={status} failure={failure} message={message} />

@@ -634,6 +634,11 @@
 :root:not(.dark) .sv-led.is-off { fill: rgb(71 85 105 / 0.45); }
 :root:not(.dark) .sv-bay { fill: rgb(15 23 42 / 0.05); stroke: rgb(71 85 105 / 0.6); }
 :root:not(.dark) .sv-etched { fill: rgb(30 41 59 / 0.85); }
+.sv-trace { fill: none; stroke: color-mix(in oklch, var(--primary) 45%, transparent); stroke-width: 2.5; stroke-linejoin: round; }
+.sv-trace.is-live { stroke: var(--primary); stroke-dasharray: 5 14; stroke-linecap: round; }
+.sv-ring { fill: color-mix(in oklch, var(--primary) 12%, transparent); stroke: var(--primary); stroke-width: 1.6; stroke-dasharray: 6 5; }
+.sv-core { fill: none; stroke: color-mix(in oklch, var(--primary) 70%, transparent); stroke-width: 2; }
+.sv-core.is-dashed { stroke: var(--primary); stroke-width: 4; stroke-dasharray: 30 16; }
 .sv-drop { animation: sv-drop 420ms calc(150ms + var(--i, 0) * 90ms) cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 .sv-power { animation: sv-power 240ms calc(450ms + var(--i, 0) * 90ms) ease-out both; }
 @keyframes sv-drop { from { opacity: 0; transform: translateY(-26px); } }

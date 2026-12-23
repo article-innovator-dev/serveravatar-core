@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 |
 | POST   /central/enable   — generate and store a new token
 | GET    /central/status   — return masked token status
+| PUT    /central/entry    — show or hide the Central entry in the sidebar
 | DELETE /central          — revoke the current token
 |
 | Additionally, any route protected by the 'central' middleware will accept
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'can:access-admin'])->group(function (): void {
     Route::post('/central/enable', [CentralController::class, 'enable']);
     Route::get('/central/status', [CentralController::class, 'status']);
+    Route::put('/central/entry', [CentralController::class, 'updateEntry']);
     Route::delete('/central', [CentralController::class, 'disable']);
 });
 

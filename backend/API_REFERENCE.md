@@ -7792,11 +7792,20 @@ Generates a token, replacing any existing one. Enabling again rotates it and inv
 ### GET `/central/status`
 **Auth:** administrator session
 
-**Response `200`:** `{"central": {"enabled": true, "token": "sv_central_a***************", "connected": false, "last_used_at": null}}`
+**Response `200`:** `{"central": {"enabled": true, "token": "sv_central_a***************", "connected": false, "last_used_at": null, "entry_hidden": false}}`
 
 `token` is `null` when `enabled` is `false`. Never the raw value.
 
 `enabled` means a key exists; `connected` means Central has used it (`last_used_at`, ISO 8601, updated at most once a minute). Between the two, show "Waiting for Central". Generating a new key sets `connected` back to `false`.
+
+`entry_hidden` is `true` once an administrator took the Central entry out of the sidebar (below).
+
+### PUT `/central/entry`
+**Auth:** administrator session
+
+Hides the Central entry in the sidebar, or shows it again, for every administrator of this panel. The entry is only there for administrators, and only while the panel has no Central key (`enabled` is `false`).
+
+**Body:** `{"hidden": true}` (required, boolean). **Response `200`:** `{"central": {"entry_hidden": true}}`
 
 ### DELETE `/central`
 **Auth:** administrator session

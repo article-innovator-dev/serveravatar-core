@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\API\Server;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Central\UpdateCentralEntryRequest;
 use App\Http\Resources\CentralStatusResource;
 use App\Services\ActivityLogger;
 use App\Services\Central\CentralBranding;
+use App\Services\Central\CentralEntry;
 use App\Services\Central\CentralUser;
 use App\Services\Central\FrontendBrandingCache;
 use App\Services\Server\CentralTokenManager;
@@ -43,11 +45,24 @@ class CentralController extends Controller
     /**
      * Return the current connection status. Never returns the raw token.
      */
-    public function status(): JsonResponse
+    public function status(CentralEntry $entry): JsonResponse
     {
         return response()->json([
-            'central' => CentralStatusResource::make($this->tokens->status())->resolve(),
+            'central' => [
+                ...CentralStatusResource::make($this->tokens->status())->resolve(),
+                'entry_hidden' => $entry->hidden(),
+            ],
         ]);
+    }
+
+    /**
+     * Take the Central entry out of the sidebar, or put it back, for every administrator.
+     */
+    public function updateEntry(UpdateCentralEntryRequest $request, CentralEntry $entry): JsonResponse
+    {
+        $entry->hide($request->boolean('hidden'));
+
+        return response()->json(['central' => ['entry_hidden' => $entry->hidden()]]);
     }
 
     /**
