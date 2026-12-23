@@ -330,7 +330,7 @@
       "panelUpdate": "パネルの更新",
       "doctor": "システムヘルス",
       "errorLogs": "エラーログ",
-      "central": "セントラル"
+      "central": "Central"
     },
     "unknown": "不明",
     "attention": {
@@ -364,7 +364,7 @@
       "mostRecent": "直近 {when}",
       "someone": "誰か",
       "between": "{first} から {last}",
-      "central": "セントラル",
+      "central": "Central",
       "onlySignIns": "最近はサインインのみで、変更はありません。"
     },
     "people": {
@@ -753,7 +753,7 @@
       "application": "アプリケーション",
       "backup": "バックアップ",
       "build_tools": "ビルドツール",
-      "central": "セントラル",
+      "central": "Central",
       "cronjob": "Cronジョブ",
       "database": "データベース",
       "disk_cleaner": "ディスククリーナー",
@@ -8312,7 +8312,7 @@
     }
   },
   "central": {
-    "title": "セントラル",
+    "title": "Central",
     "pageSubtitle": "セントラルパネルからこのサーバーを管理できるようにします。",
     "disconnected": "このサーバーはCentralに接続されていません。",
     "cancel": "キャンセル",
@@ -8382,6 +8382,124 @@
       "label": "API アドレス",
       "copy": "API アドレスをコピー"
     }
+  },
+  "centralPage": {
+    "entry": {
+      "hint": "すべてのサーバーを一か所で"
+    },
+    "hero": {
+      "badge": "近日公開",
+      "one": "このパネルは1台のサーバーを管理します。",
+      "all": "Central はすべてのサーバーを管理します。",
+      "text": "{brand} Central は、複数のサーバーやチーム、自分の顧客を持つ方のために当社がホストするダッシュボードです。今お使いのパネルに接続できます。",
+      "sites": "サイトは今の場所のまま",
+      "free": "このパネルはこれからも無料",
+      "optional": "接続は任意",
+      "thisServer": "<host>{hostname}</host> · このサーバー"
+    },
+    "benefits": {
+      "title": "Central で加わる機能",
+      "note": "このパネルに加えて",
+      "servers": {
+        "title": "どのサーバーも一か所に",
+        "text": "どのプロバイダーのものでも、すべてのサーバーとサイトを1つのダッシュボードで確認できます。ログインは一度だけです。"
+      },
+      "create": {
+        "title": "新しいサーバーを数クリックで",
+        "text": "DigitalOcean、Vultr、Hetzner、Linode、AWS Lightsail でサーバーを作成できます。ホスティングを当社に任せることもできます。"
+      },
+      "team": {
+        "title": "すべてのサーバーをチームで管理",
+        "text": "メンバーを一度招待して、それぞれにロールを割り当てます。1台のサーバーだけをフリーランスや顧客と共有することもできます。"
+      },
+      "clients": {
+        "title": "顧客ごとに分けて管理",
+        "text": "顧客やプロジェクトごとに専用のスペースを用意し、サーバー、メンバー、権限を分けられます。"
+      },
+      "alerts": {
+        "title": "いつもの場所にアラート",
+        "text": "サーバーの負荷が高いとき、応答しなくなったとき、バックアップに失敗したときに、Slack、Telegram、Discord、Pushover、メールでお知らせします。"
+      },
+      "signIn": {
+        "title": "より安全なログイン",
+        "text": "二要素認証、承認した IP アドレスからのみのログイン、ログイン中の場所の一覧に対応しています。"
+      },
+      "connections": {
+        "title": "一度連携すれば、どのサーバーでも使えます",
+        "text": "GitHub、GitLab、Bitbucket とバックアップ用ストレージを一度連携すれば、すべてのサーバーで使えます。"
+      },
+      "cloudflare": {
+        "title": "Cloudflare 連携を標準搭載",
+        "text": "ダッシュボードを離れずに、ドメインの DNS レコード、SSL 設定、キャッシュを変更できます。"
+      },
+      "api": {
+        "title": "すべてを1つの API で",
+        "text": "ご自身のスクリプトでサーバーを作成し、すべてのサーバーでサイトのデプロイやバックアップを実行できます。"
+      }
+    },
+    "addons": {
+      "title": "制作会社と WordPress 向け",
+      "note": "オプションのアドオン",
+      "whiteLabel": {
+        "title": "ホワイトラベル",
+        "text": "ご自身のブランド名、ロゴ、配色、ドメインを使ったパネルに、顧客がそれぞれのアカウントでログインできます。"
+      },
+      "wpToolkit": {
+        "title": "WP Toolkit",
+        "text": "プラグイン、テーマ、WordPress 本体を更新し、保存したテンプレートから新しいサイトを作成できます。"
+      },
+      "logMonitoring": {
+        "title": "Log Monitoring",
+        "text": "各サイトのトラフィック、エラー、ボット、帯域幅をログから読み取ります。トラッキングスクリプトは不要です。"
+      },
+      "hostingCare": {
+        "title": "Premium Hosting Care",
+        "text": "専用のプライベート Slack チャンネルで当社の専門家が対応し、サイトの稼働状況も確認します。"
+      }
+    },
+    "compare": {
+      "title": "このパネルと Central",
+      "feature": "機能",
+      "panel": "このパネル",
+      "yes": "はい",
+      "no": "いいえ",
+      "servers": {
+        "label": "サーバー",
+        "panel": "このサーバーのみ",
+        "central": "すべてのサーバー（プロバイダーを問わず）"
+      },
+      "sites": {
+        "label": "サイト、データベース、バックアップ、SSL、セキュリティ"
+      },
+      "people": {
+        "label": "メンバー",
+        "panel": "このサーバーのユーザーとロール",
+        "central": "すべてのサーバーにまたがるチーム"
+      },
+      "alerts": {
+        "label": "アラートと二要素認証"
+      },
+      "addons": {
+        "label": "ホワイトラベル、WP Toolkit、ログレポート",
+        "central": "アドオンとして"
+      },
+      "help": {
+        "label": "サポート",
+        "panel": "ドキュメントと GitHub",
+        "central": "当社のサポートチーム"
+      },
+      "runs": {
+        "label": "動作する場所",
+        "panel": "お使いのサーバー上",
+        "central": "{brand} がホスト"
+      },
+      "price": {
+        "label": "料金",
+        "panel": "無料・オープンソース",
+        "central": "有料"
+      }
+    },
+    "learnMore": "Central で加わる機能"
   },
   "docker": {
     "title": "Docker",

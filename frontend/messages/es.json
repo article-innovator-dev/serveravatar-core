@@ -8383,6 +8383,124 @@
       "copy": "Copiar dirección de la API"
     }
   },
+  "centralPage": {
+    "entry": {
+      "hint": "Todos tus servidores juntos"
+    },
+    "hero": {
+      "badge": "Próximamente",
+      "one": "Este panel gestiona un servidor.",
+      "all": "Central los gestiona todos.",
+      "text": "{brand} Central es nuestro panel alojado para quienes tienen más de un servidor, un equipo o clientes propios. Se conecta al panel que ya tienes.",
+      "sites": "Tus sitios se quedan donde están",
+      "free": "Este panel sigue siendo gratis",
+      "optional": "Conectarlo es opcional",
+      "thisServer": "<host>{hostname}</host> · este servidor"
+    },
+    "benefits": {
+      "title": "Lo que añade Central",
+      "note": "Además de este panel",
+      "servers": {
+        "title": "Todos los servidores en un solo lugar",
+        "text": "Ve todos tus servidores y sitios en un solo panel, sea cual sea su proveedor. Inicias sesión una sola vez."
+      },
+      "create": {
+        "title": "Servidores nuevos en unos clics",
+        "text": "Crea uno en DigitalOcean, Vultr, Hetzner, Linode o AWS Lightsail, o deja que lo alojemos por ti."
+      },
+      "team": {
+        "title": "Tu equipo, en todos los servidores",
+        "text": "Invita a cada persona una sola vez y dale un rol. O comparte un único servidor con un freelance o un cliente."
+      },
+      "clients": {
+        "title": "Cada cliente por separado",
+        "text": "Da a cada cliente o proyecto su propio espacio, con sus propios servidores, usuarios y permisos."
+      },
+      "alerts": {
+        "title": "Alertas donde trabajas",
+        "text": "Slack, Telegram, Discord, Pushover o el correo te avisan cuando un servidor va al límite, deja de responder o falla una copia de seguridad."
+      },
+      "signIn": {
+        "title": "Acceso más seguro",
+        "text": "Verificación en dos pasos, acceso solo desde direcciones IP que hayas aprobado y una lista de dónde tienes la sesión abierta."
+      },
+      "connections": {
+        "title": "Conecta tus servicios una vez y úsalos en todas partes",
+        "text": "Vincula GitHub, GitLab, Bitbucket y tu almacenamiento de copias una sola vez y úsalos en todos los servidores."
+      },
+      "cloudflare": {
+        "title": "Cloudflare integrado",
+        "text": "Cambia los registros DNS, los ajustes de SSL y la caché de tus dominios sin salir del panel."
+      },
+      "api": {
+        "title": "Una API para todo",
+        "text": "Crea servidores, despliega sitios y haz copias de seguridad en todos tus servidores desde tus propios scripts."
+      }
+    },
+    "addons": {
+      "title": "Para agencias y WordPress",
+      "note": "Complementos opcionales",
+      "whiteLabel": {
+        "title": "Marca blanca",
+        "text": "Da a tus clientes su propio acceso a un panel con tu nombre, logotipo, colores y dominio."
+      },
+      "wpToolkit": {
+        "title": "WP Toolkit",
+        "text": "Actualiza plugins, temas y el propio WordPress, y monta sitios nuevos a partir de una plantilla guardada."
+      },
+      "logMonitoring": {
+        "title": "Log Monitoring",
+        "text": "Los registros de cada sitio muestran el tráfico, los errores, los accesos de bots y el consumo de ancho de banda. Sin scripts de seguimiento."
+      },
+      "hostingCare": {
+        "title": "Premium Hosting Care",
+        "text": "Nuestros expertos en tu propio canal privado de Slack y comprobaciones de disponibilidad para tus sitios."
+      }
+    },
+    "compare": {
+      "title": "Este panel y Central",
+      "feature": "Función",
+      "panel": "Este panel",
+      "yes": "Sí",
+      "no": "No",
+      "servers": {
+        "label": "Servidores",
+        "panel": "Este",
+        "central": "Todos, de cualquier proveedor"
+      },
+      "sites": {
+        "label": "Sitios, bases de datos, copias de seguridad, SSL, seguridad"
+      },
+      "people": {
+        "label": "Personas",
+        "panel": "Usuarios y roles en este servidor",
+        "central": "Equipos en todos los servidores"
+      },
+      "alerts": {
+        "label": "Alertas y verificación en dos pasos"
+      },
+      "addons": {
+        "label": "Marca blanca, WP Toolkit, informes de registros",
+        "central": "Como complementos"
+      },
+      "help": {
+        "label": "Ayuda",
+        "panel": "Documentación y GitHub",
+        "central": "Nuestro equipo de soporte"
+      },
+      "runs": {
+        "label": "Dónde funciona",
+        "panel": "En tu servidor",
+        "central": "Alojado por {brand}"
+      },
+      "price": {
+        "label": "Precio",
+        "panel": "Gratis y de código abierto",
+        "central": "De pago"
+      }
+    },
+    "learnMore": "Lo que añade Central"
+  },
   "docker": {
     "title": "Docker",
     "remove": "Quitar",

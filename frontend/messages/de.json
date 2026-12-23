@@ -8383,6 +8383,124 @@
       "copy": "API-Adresse kopieren"
     }
   },
+  "centralPage": {
+    "entry": {
+      "hint": "Alle Ihre Server an einem Ort"
+    },
+    "hero": {
+      "badge": "Demnächst",
+      "one": "Dieses Panel verwaltet einen Server.",
+      "all": "Central verwaltet alle.",
+      "text": "{brand} Central ist unser gehostetes Dashboard für alle, die mehr als einen Server, ein Team oder eigene Kunden haben. Es verbindet sich mit dem Panel, das Sie schon haben.",
+      "sites": "Ihre Websites bleiben, wo sie sind",
+      "free": "Dieses Panel bleibt kostenlos",
+      "optional": "Die Verbindung ist optional",
+      "thisServer": "<host>{hostname}</host> · dieser Server"
+    },
+    "benefits": {
+      "title": "Das kommt mit Central dazu",
+      "note": "Zusätzlich zu diesem Panel",
+      "servers": {
+        "title": "Alle Server an einem Ort",
+        "text": "Sehen Sie alle Ihre Server und Websites in einem Dashboard, egal bei welchem Anbieter sie laufen. Sie melden sich nur einmal an."
+      },
+      "create": {
+        "title": "Neue Server mit wenigen Klicks",
+        "text": "Erstellen Sie einen bei DigitalOcean, Vultr, Hetzner, Linode oder AWS Lightsail, oder lassen Sie ihn von uns hosten."
+      },
+      "team": {
+        "title": "Ihr Team, auf allen Servern",
+        "text": "Laden Sie jede Person einmal ein und geben Sie ihr eine Rolle. Oder teilen Sie nur einen Server mit einem Freelancer oder Kunden."
+      },
+      "clients": {
+        "title": "Kunden sauber getrennt",
+        "text": "Geben Sie jedem Kunden oder Projekt einen eigenen Bereich mit eigenen Servern, Personen und Berechtigungen."
+      },
+      "alerts": {
+        "title": "Warnungen dort, wo Sie arbeiten",
+        "text": "Sie erhalten eine Warnung über Slack, Telegram, Discord, Pushover oder per E-Mail, wenn ein Server überlastet ist, nicht mehr antwortet oder ein Backup fehlschlägt."
+      },
+      "signIn": {
+        "title": "Sicherere Anmeldung",
+        "text": "Zwei-Faktor-Authentifizierung, Anmeldung nur von IP-Adressen aus, die Sie freigegeben haben, und eine Übersicht darüber, wo Sie angemeldet sind."
+      },
+      "connections": {
+        "title": "Einmal verbinden, überall nutzen",
+        "text": "Verknüpfen Sie GitHub, GitLab, Bitbucket und Ihren Backup-Speicher einmal und nutzen Sie sie auf jedem Server."
+      },
+      "cloudflare": {
+        "title": "Cloudflare eingebaut",
+        "text": "Ändern Sie DNS-Einträge, SSL-Einstellungen und den Cache Ihrer Domains, ohne das Dashboard zu verlassen."
+      },
+      "api": {
+        "title": "Eine API für alles",
+        "text": "Mit Ihren eigenen Skripten können Sie Server erstellen, Websites deployen und auf allen Ihren Servern Backups starten."
+      }
+    },
+    "addons": {
+      "title": "Für Agenturen und WordPress",
+      "note": "Optionale Add-ons",
+      "whiteLabel": {
+        "title": "White Label",
+        "text": "Geben Sie Kunden einen eigenen Zugang zu einem Panel mit Ihrem Namen, Ihrem Logo, Ihren Farben und Ihrer Domain."
+      },
+      "wpToolkit": {
+        "title": "WP Toolkit",
+        "text": "Aktualisieren Sie Plugins, Themes und WordPress selbst, und richten Sie neue Websites nach einer gespeicherten Vorlage ein."
+      },
+      "logMonitoring": {
+        "title": "Log Monitoring",
+        "text": "Anhand der Protokolle sehen Sie für jede Website den Datenverkehr, Fehler, Bot-Zugriffe und die genutzte Bandbreite. Kein Tracking-Skript."
+      },
+      "hostingCare": {
+        "title": "Premium Hosting Care",
+        "text": "Unsere Experten in Ihrem eigenen privaten Slack-Kanal und Erreichbarkeitsprüfungen für Ihre Websites."
+      }
+    },
+    "compare": {
+      "title": "Dieses Panel und Central",
+      "feature": "Funktion",
+      "panel": "Dieses Panel",
+      "yes": "Ja",
+      "no": "Nein",
+      "servers": {
+        "label": "Server",
+        "panel": "Dieser",
+        "central": "Alle, bei jedem Anbieter"
+      },
+      "sites": {
+        "label": "Websites, Datenbanken, Backups, SSL, Sicherheit"
+      },
+      "people": {
+        "label": "Personen",
+        "panel": "Benutzer und Rollen auf diesem Server",
+        "central": "Teams über alle Server hinweg"
+      },
+      "alerts": {
+        "label": "Warnungen und Zwei-Faktor-Anmeldung"
+      },
+      "addons": {
+        "label": "White Label, WP Toolkit, Protokollauswertungen",
+        "central": "Als Add-ons"
+      },
+      "help": {
+        "label": "Hilfe",
+        "panel": "Dokumentation und GitHub",
+        "central": "Unser Support-Team"
+      },
+      "runs": {
+        "label": "Wo es läuft",
+        "panel": "Auf Ihrem Server",
+        "central": "Gehostet von {brand}"
+      },
+      "price": {
+        "label": "Preis",
+        "panel": "Kostenlos und Open Source",
+        "central": "Kostenpflichtig"
+      }
+    },
+    "learnMore": "Das kommt mit Central dazu"
+  },
   "docker": {
     "title": "Docker",
     "remove": "Entfernen",

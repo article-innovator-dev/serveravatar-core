@@ -27,6 +27,7 @@ import { useUnsaved } from "@/components/ui/unsaved-guard";
 import { SidebarLevelTransition } from "@/components/sections/sidebar-level-transition";
 import { NavIcon } from "@/components/nav-icon";
 import { SidebarServerCard } from "@/components/sections/sidebar-server-card";
+import { CentralEntry } from "@/components/central/central-entry";
 import { ApplicationSwitcher } from "@/components/sections/application-switcher";
 import { can } from "@/lib/permissions/can";
 import { landingPath } from "@/lib/permissions/landing-path";
@@ -106,7 +107,7 @@ function PendingDot() {
   return pending ? <Loader2 className="ms-auto size-3.5 animate-spin" /> : null;
 }
 
-export function AppSidebar({ items, initialGroups = {} }) {
+export function AppSidebar({ items, initialGroups = {}, central = false }) {
   const home = landingPath(items);
   const pathname = usePathname();
   const params = useParams();
@@ -301,6 +302,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
         })}
         </SidebarLevelTransition>
       </SidebarContent>
+      {central ? <CentralEntry /> : null}
       <SidebarRail />
     </Sidebar>
   );

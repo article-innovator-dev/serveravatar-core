@@ -24,6 +24,10 @@ const ALLOWED = new Map([
     "components/admin/dashboard/admin-hero.jsx",
     "the admin dashboard leads with the same banner; its heading is the panel's health verdict",
   ],
+  [
+    "components/central/central-overview.jsx",
+    "leads with a banner as the dashboard does; its heading is what Central is for",
+  ],
   ["components/ui/page-header.jsx", "the component itself"],
 ]);
 

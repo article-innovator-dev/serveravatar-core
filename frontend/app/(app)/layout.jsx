@@ -7,6 +7,8 @@ import { getCurrentUser, getImpersonator } from "@/lib/auth/get-current-user";
 import { signedOutPath } from "@/lib/auth/signed-out-path";
 import { RememberPath } from "@/components/remember-path";
 import { getPermissions } from "@/lib/permissions/get-permissions";
+import { getCentralStatus } from "@/lib/admin/get-central";
+import { showsCentralEntry } from "@/lib/central/entry";
 import { AuthProvider } from "@/components/auth-provider";
 import { AppSidebar } from "@/components/sections/app-sidebar";
 import { AppHeader } from "@/components/sections/app-header";
@@ -50,9 +52,13 @@ export default async function AppLayout({ children }) {
   }
   if (!user) redirect(await signedOutPath());
 
-  let permissions, impersonatedBy;
+  let permissions, impersonatedBy, central;
   try {
-    [permissions, impersonatedBy] = await Promise.all([getPermissions(), getImpersonator()]);
+    [permissions, impersonatedBy, central] = await Promise.all([
+      getPermissions(),
+      getImpersonator(),
+      user.is_admin ? getCentralStatus() : null,
+    ]);
   } catch (error) {
     if (isRateLimited(error)) return <RateLimited error={error} />;
     if (isPanelUnavailable(error)) return <PanelUnavailable />;
@@ -77,7 +83,11 @@ export default async function AppLayout({ children }) {
           <ApplicationNavProvider>
             <SidebarProvider defaultOpen={readSidebarOpen(cookieStore)} style={{ "--sidebar-width-icon": "3.5rem" }}>
               <SidebarAutoCollapse />
-              <AppSidebar items={permissions} initialGroups={parseSidebarGroups(cookieStore.get(SIDEBAR_GROUPS_COOKIE)?.value)} />
+              <AppSidebar
+                items={permissions}
+                initialGroups={parseSidebarGroups(cookieStore.get(SIDEBAR_GROUPS_COOKIE)?.value)}
+                central={showsCentralEntry(user, central?.data?.central)}
+              />
               {/* Without min-w-0, wide tables and charts stretch the page. */}
               <SidebarInset className="min-w-0">
                 <div className="sticky top-0 z-20">

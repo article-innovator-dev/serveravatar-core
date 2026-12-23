@@ -217,7 +217,8 @@ function pageExists(url) {
 }
 
 test("the sidebar offers every server screen that has a page", () => {
-  const root = readdirSync("app/(app)").filter((name) => name !== "account");
+  // The account and Central pages have entries of their own, outside the catalog.
+  const root = readdirSync("app/(app)").filter((name) => !["account", "central"].includes(name));
   const integrations = readdirSync("app/(app)/integrations").map((name) => `integrations/${name}`);
   const pages = [...root, ...integrations].map((name) => `/${name}`).filter(pageExists);
   assert.ok(pages.length > 5);

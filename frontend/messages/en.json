@@ -8383,6 +8383,124 @@
       "copy": "Copy API address"
     }
   },
+  "centralPage": {
+    "entry": {
+      "hint": "All your servers in one place"
+    },
+    "hero": {
+      "badge": "Coming soon",
+      "one": "This panel runs one server.",
+      "all": "Central runs them all.",
+      "text": "{brand} Central is our hosted dashboard for everyone with more than one server, a team, or customers of their own. It connects to the panel you already have.",
+      "sites": "Your sites stay where they are",
+      "free": "This panel stays free",
+      "optional": "Connecting is optional",
+      "thisServer": "<host>{hostname}</host> · this server"
+    },
+    "benefits": {
+      "title": "What Central adds",
+      "note": "On top of this panel",
+      "servers": {
+        "title": "Every server in one place",
+        "text": "See all your servers and sites in one dashboard, whichever provider they run at. You sign in once."
+      },
+      "create": {
+        "title": "New servers in a few clicks",
+        "text": "Create one at DigitalOcean, Vultr, Hetzner, Linode or AWS Lightsail, or let us host it for you."
+      },
+      "team": {
+        "title": "Your team, across all servers",
+        "text": "Invite people once and give each a role. Or share just one server with a freelancer or a client."
+      },
+      "clients": {
+        "title": "Clients kept apart",
+        "text": "Give every client or project its own space, with its own servers, people and permissions."
+      },
+      "alerts": {
+        "title": "Alerts where you work",
+        "text": "Slack, Telegram, Discord, Pushover or email tell you when a server runs hot, stops answering, or a backup fails."
+      },
+      "signIn": {
+        "title": "Safer sign-in",
+        "text": "Two-factor authentication, sign-in only from IP addresses you approved, and a list of where you are signed in."
+      },
+      "connections": {
+        "title": "Connect once, use everywhere",
+        "text": "Link GitHub, GitLab, Bitbucket and your backup storage one time, then use them on every server."
+      },
+      "cloudflare": {
+        "title": "Cloudflare built in",
+        "text": "Change the DNS records, SSL settings and cache of your domains without leaving the dashboard."
+      },
+      "api": {
+        "title": "One API for everything",
+        "text": "Create servers, deploy sites and run backups on all your servers from your own scripts."
+      }
+    },
+    "addons": {
+      "title": "For agencies and WordPress",
+      "note": "Optional add-ons",
+      "whiteLabel": {
+        "title": "White label",
+        "text": "Give customers their own login to a panel with your name, logo, colors and domain."
+      },
+      "wpToolkit": {
+        "title": "WP Toolkit",
+        "text": "Update plugins, themes and WordPress itself, and set up new sites from a saved blueprint."
+      },
+      "logMonitoring": {
+        "title": "Log Monitoring",
+        "text": "Traffic, errors, bots and bandwidth of every site, read from its logs. No tracking script."
+      },
+      "hostingCare": {
+        "title": "Premium Hosting Care",
+        "text": "Our experts in your own private Slack channel, and uptime checks for your sites."
+      }
+    },
+    "compare": {
+      "title": "This panel and Central",
+      "feature": "Feature",
+      "panel": "This panel",
+      "yes": "Yes",
+      "no": "No",
+      "servers": {
+        "label": "Servers",
+        "panel": "This one",
+        "central": "All of them, at any provider"
+      },
+      "sites": {
+        "label": "Sites, databases, backups, SSL, security"
+      },
+      "people": {
+        "label": "People",
+        "panel": "Users and roles on this server",
+        "central": "Teams across all servers"
+      },
+      "alerts": {
+        "label": "Alerts and two-factor sign-in"
+      },
+      "addons": {
+        "label": "White label, WP Toolkit, log reports",
+        "central": "As add-ons"
+      },
+      "help": {
+        "label": "Help",
+        "panel": "Documentation and GitHub",
+        "central": "Our support team"
+      },
+      "runs": {
+        "label": "Where it runs",
+        "panel": "On your server",
+        "central": "Hosted by {brand}"
+      },
+      "price": {
+        "label": "Price",
+        "panel": "Free and open source",
+        "central": "Paid"
+      }
+    },
+    "learnMore": "What Central adds"
+  },
   "docker": {
     "title": "Docker",
     "remove": "Remove",

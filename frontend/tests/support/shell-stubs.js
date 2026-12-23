@@ -9,6 +9,7 @@ export async function cookies() {
 }
 
 export const fetchWithRetry = (run) => run();
+export const readWithRetry = (run) => run();
 export const useBranding = () => ({ name: "Panel", logo: "/logo.svg" });
 export const useServerIdentity = () => ({ hostname: "server.example" });
 export const getRebootRequired = async () => false;
