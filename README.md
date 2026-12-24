@@ -141,9 +141,7 @@ yet. [Supported platforms](SUPPORTED_PLATFORMS.md) has the details, also about A
 Log in to your server and run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/srvrsoorg/serveravatar-core/stable/install.sh \
-  -o install.sh
-sudo bash install.sh --stack=lemp
+curl -fsSL https://raw.githubusercontent.com/srvrsoorg/serveravatar-core/stable/install.sh | sudo bash -s -- --stack=lemp
 ```
 
 It takes about 10 to 15 minutes.
@@ -164,7 +162,7 @@ that fits:
 That works too, with its own HTTPS certificate.
 
 **Only want to look?** Add `--dry-run`. The installer then checks your server and shows its plan, without
-changing anything. `bash install.sh --help` lists all options.
+changing anything. With `--help` instead of `--stack=lemp`, it lists all options.
 
 **When it's done**, the installer shows the address of your panel. Open it right away and create your account.
 The first account becomes the administrator. After that, nobody else can sign up by themselves.
