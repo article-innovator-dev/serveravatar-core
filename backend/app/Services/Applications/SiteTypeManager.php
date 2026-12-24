@@ -170,9 +170,10 @@ class SiteTypeManager
      * The card grid: every type, with its field schema and whether this server
      * can run it.
      *
+     * @param  bool  $central  asked by Central: with the types only it may create
      * @return array<int, array<string, mixed>>
      */
-    public function catalog(): array
+    public function catalog(bool $central = false): array
     {
         // Types this stack will never host and retired recipes are left out entirely: nothing
         // installs a way out and it is true of every card at once. `unavailable()` still answers
@@ -182,7 +183,8 @@ class SiteTypeManager
         // object instead of an array and the frontend's `z.array()` would reject the payload.
         $types = array_values(array_filter(
             $this->offerable(),
-            fn (SiteType $type) => ! in_array($this->unavailable($type)['code'] ?? null, [self::BLOCKED_STACK, self::BLOCKED_DEPRECATED], true),
+            fn (SiteType $type) => ($central || ! $type->centralOnly())
+                && ! in_array($this->unavailable($type)['code'] ?? null, [self::BLOCKED_STACK, self::BLOCKED_DEPRECATED], true),
         ));
 
         return array_map(function (SiteType $type) {

@@ -107,6 +107,7 @@ return [
     // A step of a migration that could not be done (status `error.message`, or a 422/409).
     'step' => [
         'migration_id_used' => 'This migration id is already used on this server for another site or key. Start a new migration.',
+        'site_type_unsupported' => ':type sites can\'t be moved yet. Only WordPress and PHP sites can.',
         'source_owner_missing' => 'The site “:name” has no system user on this server, so it can\'t be copied.',
         'source_path_unsupported' => 'The site folder :path has characters the copy can\'t handle safely.',
         'source_shell_disabled' => 'The system user “:user” on the source server can\'t log in (its shell is :shell), so the copy can\'t read the site. Give it a login shell such as /bin/bash in System Users, then try again.',

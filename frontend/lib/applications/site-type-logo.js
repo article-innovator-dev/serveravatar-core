@@ -9,6 +9,7 @@ const LOGOS = {
   akaunting: "akaunting.svg",
   statamic: "statamic.svg",
   prestashop: "prestashop.svg",
+  reseller_panel: "reseller-panel.svg",
   phpmyadmin: "phpmyadmin.png",
   adminer: "adminer.png",
   uptimekuma: "uptime-kuma.svg",

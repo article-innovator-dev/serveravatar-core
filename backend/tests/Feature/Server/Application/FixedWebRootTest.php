@@ -115,5 +115,5 @@ it('declares a fixed web root only where the installer builds one', function () 
 
     // A new type here needs an installer that builds that layout; a removed one is now
     // misconfigurable.
-    expect($fixed)->toBe(['craftcms' => '/web', 'statamic' => '/public']);
+    expect($fixed)->toBe(['craftcms' => '/web', 'statamic' => '/public', 'reseller_panel' => '/public']);
 });

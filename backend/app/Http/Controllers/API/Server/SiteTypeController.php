@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Server;
 use App\Http\Controllers\Controller;
 use App\Services\Applications\SiteTypeManager;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SiteTypeController extends Controller
 {
@@ -16,8 +17,8 @@ class SiteTypeController extends Controller
      * reason rather than being omitted, so the user can see what the box is
      * missing instead of wondering where WordPress went.
      */
-    public function index(SiteTypeManager $manager): JsonResponse
+    public function index(Request $request, SiteTypeManager $manager): JsonResponse
     {
-        return response()->json(['site_types' => $manager->catalog()]);
+        return response()->json(['site_types' => $manager->catalog($request->attributes->get('central_authenticated') === true)]);
     }
 }

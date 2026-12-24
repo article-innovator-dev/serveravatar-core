@@ -53,7 +53,7 @@ class Application extends Model
      * A fixed list because building a type's fields runs server commands and this is read on every
      * response. InstallSecretsTest fails if a type adds a password field that is missing here.
      */
-    public const INSTALL_SECRET_KEYS = ['admin_password', 'mailer_password'];
+    public const INSTALL_SECRET_KEYS = ['admin_password', 'mailer_password', 'license_key'];
 
     /**
      * Where a container site's create-time env vars wait, encrypted, until provisioning writes them

@@ -71,6 +71,8 @@ it('lists every password field a site type declares as an install secret', funct
         ->flatMap(fn ($type) => $type->fields())
         ->where('type', 'password')
         ->pluck('name')
+        // Not on the form: Central sends the Reseller Panel's licence key.
+        ->push('license_key')
         ->unique()
         ->sort()
         ->values()

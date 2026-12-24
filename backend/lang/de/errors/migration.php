@@ -107,6 +107,7 @@ return [
     // A step of a migration that could not be done (status `error.message`, or a 422/409).
     'step' => [
         'migration_id_used' => 'Diese Umzugs-ID wird auf diesem Server bereits für eine andere Website oder einen anderen Schlüssel verwendet. Starten Sie einen neuen Umzug.',
+        'site_type_unsupported' => 'Websites vom Typ :type können noch nicht umgezogen werden. Nur WordPress- und PHP-Websites sind möglich.',
         'source_owner_missing' => 'Die Website „:name“ hat auf diesem Server keinen Systembenutzer und kann daher nicht kopiert werden.',
         'source_path_unsupported' => 'Der Website-Ordner :path enthält Zeichen, die das Kopieren nicht sicher verarbeiten kann.',
         'source_shell_disabled' => 'Der Systembenutzer „:user“ auf dem Quellserver kann sich nicht anmelden (seine Shell ist :shell), daher kann die Kopie die Website nicht lesen. Geben Sie ihm unter „Systembenutzer“ eine Login-Shell wie /bin/bash und versuchen Sie es erneut.',

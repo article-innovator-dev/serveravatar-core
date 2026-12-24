@@ -235,4 +235,18 @@ interface SiteType
      * @return array<int, string>
      */
     public function panelManagedEnvironmentKeys(): array;
+
+    /**
+     * Offered to Central only: left out of the catalog, and refused on create, for everybody else.
+     * The type itself is no secret; it needs values only Central can give.
+     */
+    public function centralOnly(): bool;
+
+    /**
+     * Create values that are stored like the type's own fields but are not on the form: Central adds
+     * them to the request. Their rules are in {@see rules()}.
+     *
+     * @return array<int, string>
+     */
+    public function hiddenSettings(): array;
 }

@@ -100,6 +100,19 @@ abstract class AbstractSiteType implements SiteType
         return false;
     }
 
+    public function centralOnly(): bool
+    {
+        return false;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function hiddenSettings(): array
+    {
+        return [];
+    }
+
     /**
      * Most applications use a cookie or session, which does not collide with Basic Auth;
      * only ones that put a token in the `Authorization` header override this.

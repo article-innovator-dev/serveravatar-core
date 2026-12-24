@@ -107,6 +107,7 @@ return [
     // A step of a migration that could not be done (status `error.message`, or a 422/409).
     'step' => [
         'migration_id_used' => 'この移行 ID は、このサーバーですでに別のサイトまたはキーに使用されています。新しく移行を開始してください。',
+        'site_type_unsupported' => ':type のサイトはまだ移行できません。移行できるのは WordPress と PHP のサイトだけです。',
         'source_owner_missing' => 'サイト「:name」にはこのサーバー上のシステムユーザーがないため、コピーできません。',
         'source_path_unsupported' => 'サイトのフォルダー :path に、コピーで安全に扱えない文字が含まれています。',
         'source_shell_disabled' => '移行元サーバーのシステムユーザー「:user」はログインできない（シェルが :shell）ため、コピーでサイトを読み取れません。システムユーザーで /bin/bash などのログインシェルを設定してから、もう一度お試しください。',

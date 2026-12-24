@@ -15,6 +15,7 @@ use App\Services\Applications\Types\NodeRedSiteType;
 use App\Services\Applications\Types\PhpMyAdminSiteType;
 use App\Services\Applications\Types\PhpSiteType;
 use App\Services\Applications\Types\PrestaShopSiteType;
+use App\Services\Applications\Types\ResellerPanelSiteType;
 use App\Services\Applications\Types\StatamicSiteType;
 use App\Services\Applications\Types\StaticSiteType;
 use App\Services\Applications\Types\UptimeKumaSiteType;
@@ -37,6 +38,7 @@ use App\Services\Server\Applications\Installers\NodeBbInstaller;
 use App\Services\Server\Applications\Installers\NodeRedInstaller;
 use App\Services\Server\Applications\Installers\PhpMyAdminInstaller;
 use App\Services\Server\Applications\Installers\PrestaShopInstaller;
+use App\Services\Server\Applications\Installers\ResellerPanelInstaller;
 use App\Services\Server\Applications\Installers\StatamicInstaller;
 use App\Services\Server\Applications\Installers\UptimeKumaInstaller;
 use App\Services\Server\Applications\Installers\WordPressInstaller;
@@ -1349,6 +1351,16 @@ return [
             'timeout' => (int) env('SERVER_AKAUNTING_TIMEOUT', 1800),
         ],
 
+        'reseller_panel' => [
+            'driver' => ResellerPanelInstaller::class,
+            'repository' => env('SERVER_RESELLER_PANEL_REPOSITORY', 'https://github.com/srvrsoorg/whitelabel.git'),
+            // Installed while the repository has no release for v8 yet; empty means releases only.
+            'branch' => env('SERVER_RESELLER_PANEL_BRANCH', 'v8'),
+            'releases_api' => env('SERVER_RESELLER_PANEL_RELEASES_API', 'https://api.github.com/repos/srvrsoorg/whitelabel/releases'),
+            // Composer, npm and a frontend build on the server itself.
+            'timeout' => (int) env('SERVER_RESELLER_PANEL_TIMEOUT', 1800),
+        ],
+
         'craftcms' => [
             // Distributed through Composer (no tarball), so this builds the application rather than
             // unpacking it.
@@ -1817,6 +1829,7 @@ return [
         AkauntingSiteType::class,
         StatamicSiteType::class,
         PrestaShopSiteType::class,
+        ResellerPanelSiteType::class,
         PhpMyAdminSiteType::class,
         AdminerSiteType::class,
         UptimeKumaSiteType::class,

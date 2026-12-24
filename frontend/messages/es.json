@@ -4161,6 +4161,7 @@
         "create_admin": "Creando la cuenta de administrador",
         "ensure_account": "Preparando el usuario del sistema",
         "schedule_cron": "Programando tareas en segundo plano",
+        "redis_access": "Preparando su acceso a Redis",
         "start_app": "Iniciando la aplicación",
         "verify_install": "Comprobando la instalación",
         "verify_serving": "Comprobando que la aplicación se sirve",

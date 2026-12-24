@@ -105,8 +105,13 @@ class StoreApplicationRequest extends FormRequest
         $manager = app(SiteTypeManager::class);
         $type = $manager->find((string) $this->input('site_type'));
 
+        // Central's own type, asked by somebody else: the answer an unknown type gets.
+        if ($type?->centralOnly() && $this->attributes->get('central_authenticated') !== true) {
+            $type = null;
+        }
+
         $rules = [
-            'site_type' => ['required', Rule::in($manager->names())],
+            'site_type' => ['required', Rule::in($type === null ? array_diff($manager->names(), [(string) $this->input('site_type')]) : $manager->names())],
             // Unique because it names the web-server config file. `SingleLine`: the name reaches a
             // systemd unit's `Description=`, so a newline would inject a directive.
             // `AvailableSiteName`: unique in the table is not unique on disk (`www` is the distro's

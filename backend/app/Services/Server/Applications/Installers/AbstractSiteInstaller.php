@@ -5,6 +5,7 @@ namespace App\Services\Server\Applications\Installers;
 use App\Contracts\SiteInstaller;
 use App\Exceptions\Server\Application\ProvisioningFailedException;
 use App\Models\Application;
+use App\Models\SystemUser;
 use App\Services\Server\Applications\ApplicationConfigMutator;
 use App\Services\Server\Applications\ProcessSupervisor;
 use App\Services\Server\Applications\ProvisioningBudget;
@@ -338,6 +339,36 @@ abstract class AbstractSiteInstaller implements SiteInstaller
         // arrives root-owned; whatever the installer runs next runs as the site
         // user and would be stopped by it.
         $this->run('extract', ['chown', '-R', "{$owner}:{$owner}", "{$projectRoot}/."], $application);
+    }
+
+    /**
+     * Clone a project at a fixed branch into the document root.
+     *
+     * `git clone` refuses the non-empty document root (it holds the provisioner's placeholder),
+     * so this clones into a temporary path and copies in, which also makes a retry converge.
+     *
+     * @throws ProvisioningFailedException
+     */
+    protected function cloneInto(Application $application, string $repository, string $branch, string $documentRoot): void
+    {
+        // An unguessable name, as downloadAndExtract() uses: a predictable one could be
+        // created first by a site user.
+        $work = rtrim((string) config('server.installer_work_dir', sys_get_temp_dir()), '/')
+            .'/node-'.Str::uuid();
+
+        $this->run('download', ['rm', '-rf', $work], $application);
+        $this->run('download', [
+            'git', 'clone', '--depth', '1', '--branch', $branch, $repository, $work,
+        ], $application);
+
+        // Drop the placeholder: this app never serves files from the web root.
+        $this->run('extract', ['rm', '-f', $documentRoot.'/index.html', $documentRoot.'/index.php'], $application);
+        $this->copyIntoSite($application, $work, $documentRoot, $work);
+        $this->run('extract', ['rm', '-rf', $work], $application);
+
+        /** @var SystemUser $owner */
+        $owner = $application->systemUser;
+        $this->run('extract', ['chown', '-R', "{$owner->username}:{$owner->username}", $documentRoot], $application);
     }
 
     /**

@@ -308,6 +308,7 @@ it('implements syncUrl for exactly the installers that persist a URL', function 
         'NextcloudInstaller',
         'NodeBbInstaller',
         'PrestaShopInstaller',
+        'ResellerPanelInstaller',
         'StatamicInstaller',
         'WordPressInstaller',
     ], 'the installers that persist a URL changed — see the no-op list in AbstractSiteInstaller');

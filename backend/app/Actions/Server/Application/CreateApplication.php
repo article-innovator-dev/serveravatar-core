@@ -22,6 +22,7 @@ use App\Services\Server\Php\ServerDefaultPhp;
 use App\Services\Server\Runtimes\NodeRuntime;
 use App\Services\Server\SystemUsers\SystemUsernameGenerator;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -133,7 +134,10 @@ class CreateApplication
                     'repository' => $data['repository'] ?? null,
                     'repository_url' => $data['repository_url'] ?? null,
                     'branch' => $data['branch'] ?? null,
-                    ...$this->splitSecrets($this->typeSettings($type->fields(), $data), $this->containerEnv($data)),
+                    ...$this->splitSecrets(
+                        $this->typeSettings($type->fields(), $data) + Arr::only($data, $type->hiddenSettings()),
+                        $this->containerEnv($data),
+                    ),
                 ]);
 
                 // The domains table feeds the Domains screen; `applications.domain` mirrors the

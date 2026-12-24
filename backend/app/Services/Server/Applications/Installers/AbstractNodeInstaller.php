@@ -12,7 +12,6 @@ use App\Services\Server\Php\RuntimeOwnership;
 use App\Services\Server\Runtimes\NodeRuntime;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
-use Illuminate\Support\Str;
 
 /**
  * Shared machinery for the one-click Node applications.
@@ -225,37 +224,5 @@ abstract class AbstractNodeInstaller extends AbstractSiteInstaller
         $hash = password_hash($password, PASSWORD_BCRYPT);
 
         return str_starts_with($hash, '$2y$') ? '$2a$'.substr($hash, 4) : $hash;
-    }
-
-    /**
-     * Clone a project at a fixed branch into the document root.
-     *
-     * `git clone` refuses the non-empty document root (it holds the provisioner's placeholder),
-     * so this clones into a temporary path and copies in, which also makes a retry converge.
-     *
-     * @throws ProvisioningFailedException
-     */
-    protected function cloneInto(Application $application, string $repository, string $branch, string $documentRoot): void
-    {
-        // An unguessable name, as downloadAndExtract() uses: a predictable one could be
-        // created first by a site user.
-        $work = rtrim((string) config('server.installer_work_dir', sys_get_temp_dir()), '/')
-            .'/node-'.Str::uuid();
-
-        $this->run('download', ['rm', '-rf', $work], $application);
-        $this->run('download', [
-            'git', 'clone', '--depth', '1', '--branch', $branch, $repository, $work,
-        ], $application);
-
-        // Drop the placeholder: this app never serves files from the web root.
-        $this->run('extract', ['rm', '-f', $documentRoot.'/index.html', $documentRoot.'/index.php'], $application);
-        $this->copyIntoSite($application, $work, $documentRoot, $work);
-        $this->run('extract', ['rm', '-rf', $work], $application);
-
-        $this->run('extract', [
-            'chown', '-R',
-            "{$application->systemUser->username}:{$application->systemUser->username}",
-            $documentRoot,
-        ], $application);
     }
 }

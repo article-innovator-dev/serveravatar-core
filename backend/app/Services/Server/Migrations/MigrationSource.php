@@ -8,9 +8,11 @@ use App\Exceptions\Server\MigrationFailed;
 use App\Models\Application;
 use App\Models\Database;
 use App\Models\SiteMigration;
+use App\Services\Applications\SiteTypeText;
 use App\Services\Server\Applications\EngineVersionSupport;
 use App\Services\Server\Applications\PanelDirectory;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Migrations\Checks\RuntimeCheck;
 use App\Services\Server\ServerOps;
 use App\Services\Server\Settings\SecuritySettings;
 use App\Services\Server\SshKeyManager;
@@ -81,6 +83,11 @@ class MigrationSource
             }
 
             throw MigrationFailed::conflict('migration_id_used');
+        }
+
+        // Its facts say so too ({@see SourceFacts}); no access is opened for a move that can't happen.
+        if (! in_array($application->site_type, RuntimeCheck::SITE_TYPES, true)) {
+            throw new MigrationFailed('site_type_unsupported', ['type' => app(SiteTypeText::class)->title((string) $application->site_type)]);
         }
 
         if ($user === null) {

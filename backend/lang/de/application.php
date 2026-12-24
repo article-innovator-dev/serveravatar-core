@@ -26,6 +26,7 @@ return [
         'akaunting' => ['title' => 'Akaunting', 'tagline' => 'Buchhaltung und Rechnungsstellung'],
         'statamic' => ['title' => 'Statamic', 'tagline' => 'Flat-File-CMS — ohne Datenbank'],
         'prestashop' => ['title' => 'PrestaShop', 'tagline' => 'Onlineshop und E-Commerce'],
+        'reseller_panel' => ['title' => 'Reseller-Panel', 'tagline' => 'Hosting unter deiner eigenen Marke an deine Kunden verkaufen'],
         'git' => ['title' => 'Aus Git-Repository', 'tagline' => 'Eigenen Code von GitHub, GitLab oder Bitbucket ausrollen'],
         'php' => ['title' => 'Leere PHP-Seite', 'tagline' => 'Eine leere Seite — eigene Dateien hochladen'],
         'static' => ['title' => 'Statische Seite', 'tagline' => 'Reines HTML, CSS und JavaScript'],
@@ -215,6 +216,8 @@ return [
         'verify_serving' => 'Prüfen, ob die Website antwortet',
         'create_admin' => 'Administratorkonto wird angelegt',
         'schedule_cron' => 'Hintergrundaufgaben werden eingeplant',
+        'redis_access' => 'Redis-Zugang wird vorbereitet',
+        'start_worker' => 'Hintergrund-Worker wird gestartet',
         'worker' => 'Der Hintergrundprozess wurde beendet',
         'queue' => 'Einrichtung wird eingereiht',
     ],
@@ -250,6 +253,8 @@ return [
         'archive_invalid' => 'Die heruntergeladene Datei konnte nicht entpackt werden: Sie ist unvollständig oder nicht das erwartete Archiv (ein Proxy oder eine Firewall kann sie durch eine Fehlerseite ersetzen). Versuchen Sie es erneut; schlägt es weiter fehl, prüfen Sie die Proxy- und Firewall-Einstellungen des Servers.',
 
         'release_not_found' => 'Die Release-Liste war erreichbar, enthält aber keine Version, die dieser Server installieren kann. Prüfen Sie die PHP-Version oder versuchen Sie es später erneut.',
+        'redis_unavailable' => 'Redis hat keinen Benutzer für diese Anwendung angenommen. Prüfe unter „Einstellungen“, ob Redis läuft und das Passwort übereinstimmt, und starte die Einrichtung erneut.',
+        'node_missing_for_build' => 'Zum Erstellen dieser Anwendung wird Node.js 20 oder neuer benötigt. Installiere es auf der Node.js-Seite und starte die Einrichtung erneut.',
 
         'verify_http' => 'Nach dem Deployment hat die Anwendung mit einem Serverfehler (HTTP 5xx) statt mit einer Seite geantwortet. Prüfen Sie ihr Log — das Deployment-Log enthält den genauen Status.',
         'container_port_missing' => 'Diese Website hat keinen Container-Port, daher weiß das Panel nicht, an welchen Port im Container es weiterleiten soll. Trage unter Container-Port den Port ein, auf dem die Anwendung lauscht, und speichere.',

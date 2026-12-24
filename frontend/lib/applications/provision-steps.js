@@ -30,6 +30,8 @@ export const PROVISION_STEPS = new Set([
   "build",
   "create_admin",
   "schedule_cron",
+  "redis_access",
+  "start_worker",
   "start_app",
   "verify_install",
   "verify_serving",

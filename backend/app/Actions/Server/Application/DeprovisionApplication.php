@@ -3,7 +3,9 @@
 namespace App\Actions\Server\Application;
 
 use App\Models\Application;
+use App\Services\Applications\Types\ResellerPanelSiteType;
 use App\Services\Server\Applications\ApplicationProvisioner;
+use App\Services\Server\Applications\ApplicationRedisUser;
 
 /**
  * Stop serving a site: remove its config and reload.
@@ -14,7 +16,7 @@ use App\Services\Server\Applications\ApplicationProvisioner;
  */
 class DeprovisionApplication
 {
-    public function __construct(private ApplicationProvisioner $provisioner) {}
+    public function __construct(private ApplicationProvisioner $provisioner, private ApplicationRedisUser $redis) {}
 
     public function execute(
         Application $application,
@@ -31,5 +33,10 @@ class DeprovisionApplication
             $removeFiles,
             $removeDockerVolumes,
         );
+
+        // After its worker has stopped.
+        if ($application->site_type === ResellerPanelSiteType::NAME) {
+            $this->redis->remove($application);
+        }
     }
 }

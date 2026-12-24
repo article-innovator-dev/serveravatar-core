@@ -4161,6 +4161,7 @@
         "create_admin": "管理者アカウントを作成中",
         "ensure_account": "システムユーザーを準備中",
         "schedule_cron": "バックグラウンドタスクをスケジュール中",
+        "redis_access": "Redis へのアクセスを準備しています",
         "start_app": "アプリケーションを起動中",
         "verify_install": "インストールを確認中",
         "verify_serving": "アプリケーションの配信を確認中",

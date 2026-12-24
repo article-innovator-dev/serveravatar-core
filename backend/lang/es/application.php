@@ -26,6 +26,7 @@ return [
         'akaunting' => ['title' => 'Akaunting', 'tagline' => 'Contabilidad y facturación'],
         'statamic' => ['title' => 'Statamic', 'tagline' => 'CMS de archivos planos, sin base de datos'],
         'prestashop' => ['title' => 'PrestaShop', 'tagline' => 'Tienda en línea y comercio electrónico'],
+        'reseller_panel' => ['title' => 'Panel de revendedor', 'tagline' => 'Vende hosting a tus propios clientes con tu marca'],
         'git' => ['title' => 'Desde un repositorio Git', 'tagline' => 'Despliega tu propio código desde GitHub, GitLab o Bitbucket'],
         'php' => ['title' => 'Aplicación PHP vacía', 'tagline' => 'Una aplicación vacía: sube tus propios archivos'],
         'static' => ['title' => 'Aplicación estática', 'tagline' => 'HTML, CSS y JavaScript simples'],
@@ -215,6 +216,8 @@ return [
         'verify_serving' => 'Comprobando que la aplicación responde',
         'create_admin' => 'Creando la cuenta de administrador',
         'schedule_cron' => 'Programando las tareas en segundo plano',
+        'redis_access' => 'Preparando su acceso a Redis',
+        'start_worker' => 'Iniciando el proceso en segundo plano',
         'worker' => 'El proceso en segundo plano se detuvo',
         'queue' => 'Poniendo la instalación en cola',
     ],
@@ -250,6 +253,8 @@ return [
         'archive_invalid' => 'No se pudo descomprimir el archivo descargado: está incompleto o no es el archivo esperado (un proxy o un cortafuegos puede sustituirlo por una página de error). Vuelva a intentarlo; si sigue fallando, compruebe la configuración del proxy y del cortafuegos del servidor.',
 
         'release_not_found' => 'Se accedió a la lista de versiones, pero no hay ninguna que este servidor pueda instalar. Compruebe la versión de PHP o vuelva a intentarlo más tarde.',
+        'redis_unavailable' => 'Redis no aceptó un usuario para esta aplicación. Comprueba en Ajustes que Redis esté en marcha y que su contraseña coincida, y vuelve a intentar la instalación.',
+        'node_missing_for_build' => 'Para compilar esta aplicación se necesita Node.js 20 o posterior. Instálalo en la pantalla de Node.js y vuelve a intentar la instalación.',
 
         'verify_http' => 'Tras el despliegue, la aplicación respondió con un error del servidor (HTTP 5xx) en lugar de una página. Revise su registro: el registro del despliegue tiene el estado exacto.',
         'container_port_missing' => 'Este sitio no tiene puerto de contenedor, así que el panel no puede saber a qué puerto dentro del contenedor redirigir. Indica en Puerto del contenedor el puerto en el que escucha la aplicación y guarda.',

@@ -4161,6 +4161,7 @@
         "create_admin": "Administratorkonto wird angelegt",
         "ensure_account": "Systembenutzer wird vorbereitet",
         "schedule_cron": "Hintergrundaufgaben werden geplant",
+        "redis_access": "Redis-Zugang wird vorbereitet",
         "start_app": "Anwendung wird gestartet",
         "verify_install": "Installation wird geprüft",
         "verify_serving": "Es wird geprüft, ob die Anwendung ausgeliefert wird",

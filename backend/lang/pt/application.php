@@ -26,6 +26,7 @@ return [
         'akaunting' => ['title' => 'Akaunting', 'tagline' => 'Contabilidade e faturação'],
         'statamic' => ['title' => 'Statamic', 'tagline' => 'CMS de ficheiros — sem base de dados'],
         'prestashop' => ['title' => 'PrestaShop', 'tagline' => 'Loja online e comércio eletrónico'],
+        'reseller_panel' => ['title' => 'Painel de revenda', 'tagline' => 'Venda hospedagem aos seus clientes com a sua marca'],
         'git' => ['title' => 'De um repositório Git', 'tagline' => 'Implante seu próprio código do GitHub, GitLab ou Bitbucket'],
         'php' => ['title' => 'Aplicação PHP vazia', 'tagline' => 'Uma aplicação vazia — envie seus próprios arquivos'],
         'static' => ['title' => 'Aplicação estática', 'tagline' => 'HTML, CSS e JavaScript simples'],
@@ -215,6 +216,8 @@ return [
         'verify_serving' => 'A verificar se a aplicação responde',
         'create_admin' => 'Criando a conta de administrador',
         'schedule_cron' => 'Agendando as tarefas em segundo plano',
+        'redis_access' => 'Preparando o acesso ao Redis',
+        'start_worker' => 'Iniciando o processo em segundo plano',
         'worker' => 'O processo em segundo plano parou',
         'queue' => 'Colocando a instalação na fila',
     ],
@@ -250,6 +253,8 @@ return [
         'archive_invalid' => 'Não foi possível descompactar o ficheiro transferido: está incompleto ou não é o arquivo esperado (um proxy ou uma firewall pode substituí-lo por uma página de erro). Tente novamente; se continuar a falhar, verifique as definições de proxy e de firewall do servidor.',
 
         'release_not_found' => 'A lista de versões foi alcançada, mas não tem nenhuma versão que este servidor possa instalar. Verifique a versão do PHP ou tente mais tarde.',
+        'redis_unavailable' => 'O Redis não aceitou um usuário para esta aplicação. Verifique em Configurações se o Redis está em execução e se a senha está sincronizada e tente a instalação novamente.',
+        'node_missing_for_build' => 'Para compilar esta aplicação é necessário o Node.js 20 ou mais recente. Instale-o na tela Node.js e tente a instalação novamente.',
 
         'verify_http' => 'Após a implementação, a aplicação respondeu com um erro de servidor (HTTP 5xx) em vez de uma página. Verifique o registo — o registo da implementação tem o estado exato.',
         'container_port_missing' => 'Este site não tem porta do contentor, por isso o painel não sabe para que porta dentro do contentor encaminhar. Defina em Porta do contentor a porta em que a aplicação escuta e guarde.',

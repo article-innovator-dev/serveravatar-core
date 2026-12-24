@@ -46,7 +46,7 @@ import { useVhostGuard } from "@/components/applications/web-config/vhost-guard"
 
 const ADDRESS_SYNCED_TYPES = new Set([
   "wordpress", "akaunting", "craftcms", "mautic", "moodle",
-  "n8n", "nextcloud", "nodebb", "prestashop", "statamic",
+  "n8n", "nextcloud", "nodebb", "prestashop", "reseller_panel", "statamic",
 ]);
 
 const TYPE_VARIANT = {

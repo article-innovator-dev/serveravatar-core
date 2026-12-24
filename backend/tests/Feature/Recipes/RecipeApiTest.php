@@ -180,7 +180,9 @@ it('offers the same catalog as filtering every type would, on each stack', funct
     $this->actingAs(User::factory()->admin()->create(), 'sanctum');
     $manager = app(SiteTypeManager::class);
 
+    // Central's own types are left out for everybody else (ResellerPanelInstallTest).
     $expected = collect($manager->all())
+        ->reject(fn ($type) => $type->centralOnly())
         ->reject(fn ($type) => in_array($manager->unavailable($type)['code'] ?? null, [SiteTypeManager::BLOCKED_STACK, SiteTypeManager::BLOCKED_DEPRECATED], true))
         ->map(fn ($type) => $type->name())->values()->all();
     app(RecipeRegistry::class)->flush();
